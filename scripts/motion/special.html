@@ -173,8 +173,8 @@ function renderGonfle(t) {
 
 // ------------------------------------------------------------------ calendrier
 function setupCalendrier() {
-  T.s2 = 1.7; T.lit = 2.95; T.s3 = 3.75; FIN = 5.5; END = FIN + 3.1;
-  scene("k1", "violet", 0, T.s2, `<img class="img" id="kimg" src="${D.img}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,15,.6) 0%,rgba(7,8,15,0) 45%)"></div>
+  T.s2 = D.fondVideo ? 2.4 : 1.7; T.lit = T.s2 + 1.25; T.s3 = T.s2 + 2.05; FIN = T.s3 + 1.75; END = FIN + 3.1;
+  scene("k1", D.fondVideo ? "" : "violet", 0, T.s2, `${D.fondVideo ? "" : `<img class="img" id="kimg" src="${D.img}">`}<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,15,.6) 0%,rgba(7,8,15,0) 45%)"></div>
     <div class="c mono" id="kk" style="font-size:32px;top:300px">LE CALENDRIER DE L'AVENT BACKED</div>
     <div class="c syne" id="kt1" style="top:370px">24 jours.</div><div class="c syne" id="kt2" style="top:560px"><span class="lab">24 codes.</span></div>`);
   let cells = "";
@@ -194,7 +194,7 @@ function layoutCalendrier() {
 }
 function renderCalendrier(t) {
   if (t < T.s2) {
-    $("kimg").style.transform = `scale(${1 + .08 * t / T.s2})`;
+    if ($("kimg")) $("kimg").style.transform = `scale(${1 + .08 * t / T.s2})`;
     $("kt1").style.transform = `scale(${pop($("kt1"), t, .15, 1.5)})`;
     $("kt2").style.transform = `scale(${pop($("kt2"), t, .45, 1.5)}) rotate(-2deg)`;
   } else if (t < T.s3) {
@@ -232,7 +232,7 @@ function homographie(src, dst) {
   const h = b.map((v, i) => v / A[i][i]);
   return `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
 }
-const PATH = [[40, 70], [560, 60], [70, 150], [540, 140], [90, 230], [430, 220]];   // la pièce, en zigzag
+const PATH = [[30, 55], [570, 50], [40, 150], [560, 150], [40, 245], [570, 245]];   // la pièce, en zigzag : tout est gratté à la fin
 function pathAt(p) {
   const seg = PATH.length - 1, f = clamp(p) * seg, i = Math.min(seg - 1, Math.floor(f)), q = f - i;
   return [lerp(PATH[i][0], PATH[i + 1][0], q), lerp(PATH[i][1], PATH[i + 1][1], q), i, q];
@@ -271,12 +271,19 @@ function renderGratte(t) {
   const p = prog(t, T.sc0, T.sc1 - T.sc0), [cx, cy, seg, q] = pathAt(p), g = $("rc").getContext("2d");
   g.clearRect(0, 0, 600, 300);
   if (p > 0) {
-    g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 58; g.strokeStyle = "#c8ff3d";
+    g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 112; g.strokeStyle = "#c8ff3d";
     g.beginPath(); g.moveTo(PATH[0][0], PATH[0][1]);
     for (let i = 1; i <= seg; i++) g.lineTo(PATH[i][0], PATH[i][1]);
     g.lineTo(cx, cy); g.stroke();
-    g.globalCompositeOperation = "source-atop"; g.fillStyle = "#07080f"; g.font = "800 64px Syne";
-    for (let y = 70; y < 300; y += 80) for (let x = 20; x < 600; x += 70) g.fillText("?", x + (y % 160 ? 30 : 0), y);
+    g.globalCompositeOperation = "source-atop"; g.fillStyle = "#07080f"; g.textAlign = "center"; g.textBaseline = "middle";
+    let fs = 170; g.font = `800 ${fs}px Syne`;
+    while (g.measureText(D.gain || "").width > 530 && fs > 50) { fs -= 5; g.font = `800 ${fs}px Syne`; }
+    g.fillText(D.gain || "", 300, D.detail ? 125 : 150);
+    if (D.detail) {
+      let f2 = 42; g.font = `700 ${f2}px Inter`;
+      while (g.measureText(D.detail).width > 540 && f2 > 20) { f2 -= 2; g.font = `700 ${f2}px Inter`; }
+      g.fillText(D.detail, 300, 240);
+    }
     g.restore();
   }
   const on = t > T.sc0 - .3 && t < T.sc1 + .4;
@@ -296,6 +303,8 @@ const TYPES = { typo: [setupTypo, layoutTypo, renderTypo], gonfle: [setupGonfle,
   calendrier: [setupCalendrier, layoutCalendrier, renderCalendrier], gratte: [setupGratte, layoutGratte, renderGratte] };
 const [SETUP, LAYOUT, RENDER] = TYPES[D.type];
 const COUV = { typo: () => T.s2 - .05, gonfle: () => T.code + .6, calendrier: () => T.s2 - .05, gratte: () => 2.6 };
+// fond animé en 3D (moteur.py) : temps dans la vidéo de fond, ou null
+if (D.fondVideo) window.FOND_T = (t) => t < .034 ? COUV[D.type]() : (t < T.s2 ? t : null);
 SETUP();
 window.DUREE = END; window.OUTRO_T = D.outro === false ? END - .9 : FIN;
 window.CUTS = [0, ...S.slice(1).map(s => s[1]).filter(x => x < END), ...(D.outro === false ? [] : [FIN]), END].filter((x, i, a) => i === 0 || x > a[i - 1]);
@@ -306,9 +315,12 @@ function setup() {
 }
 function render(t) {
   renderBackground(t, .95);
+  const fond = !!(window.FOND_T && window.FOND_T(t) !== null);
+  document.documentElement.style.background = document.body.style.background = $("frame").style.background = fond ? "transparent" : "";
+  $("papier").style.display = $("grain").style.display = fond ? "none" : "";
   S.forEach(([id, a, b]) => { const on = t >= a && t < b && (D.outro === false || t < FIN); show($(id), on); if (on && a > 0) { const w = eo(prog(t, a, .16)); $(id).style.clipPath = w < 1 ? `inset(${(1 - w) * 100}% 0 0 0)` : "none"; } });
   // image 0 = couverture TikTok (thumbnailOffset 0) : la première scène, complète, le temps d'une image
-  RENDER(t < .034 ? COUV[D.type]() : t);
+  RENDER(t < .034 && D.outro !== false ? COUV[D.type]() : t);   // story (à gratter) : pas de couverture
   if (D.outro !== false) renderOutro(t, FIN);
 }
 boot();
