@@ -294,22 +294,64 @@ def date_fr(d):
     return f"{JOURS[d.weekday()]} {'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]}"
 
 
-def texts_offer(o, weekday):
-    # Les captions commencent par « Code promo <marque> » : c'est ce que les gens tapent dans la
-    # recherche TikTok / Instagram (premier visiteur venu de la recherche : « code promo betclic »).
-    accroche = (f"Code promo {o['brand']} : -{o['pct']} %." if o["pct"] else
-                f"Code promo {o['brand']} : {o['gain']}." if o.get("gain") else f"Code promo {o['brand']}.")
-    via = f"le code de {o['creator']}" if o["creator"] else f"chez {o['brand']}"
-    tags = f"#codepromo #codepromo{tag(o['brand'])[1:]} {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + " #bonplan"
+# ------------------------------------------------------------------ accroche, calendrier de l'avent, commentaires
+# Décembre 2026 : les vidéos ne tenaient qu'une seconde en moyenne (TikTok). Chaque code du jour ouvre donc sur une
+# accroche en typo géante, plusieurs modèles tournent d'un jour à l'autre pour voir lequel retient le mieux ; du 1er au 24
+# décembre, le code du jour est la case du calendrier de l'avent ; la fin et la légende demandent une marque en commentaire.
+CTA = "une marque à trouver ? écris-la en commentaire"
+CTA_LIGNE = "💬 Une marque à trouver ? Écris-la en commentaire, on te trouve le code de ton créateur."
+
+
+def case_avent(day):
+    """Numéro de la case du calendrier de l'avent (1 à 24 décembre), sinon None."""
+    return day.day if day.month == 12 and day.day <= 24 else None
+
+
+def de(nom):
+    """« de Sananas », « d'Amixem »."""
+    return ("d'" if nom[:1].lower() in "aeiouyhéèêàâîôû" else "de ") + nom
+
+
+def accroche(o, day, i):
+    """{ kicker, lignes, hl, modele } : la première seconde de la vidéo. Aucune promesse qu'on ne peut pas tenir :
+    des questions, une consigne, ou le nom du créateur."""
+    c = case_avent(day)
+    kicker = f"CALENDRIER DE L'AVENT · CASE {c}" if c else "CODE DU JOUR"
+    m, cr = o["brand"], o.get("creator") or ""
+    modeles = []
+    if cr:
+        modeles.append(("fan", ["fan", f"{de(cr)} ?", "voilà le code."], 1))
+    modeles.append(("plein pot", ["tu paies encore", "plein pot chez", f"{m} ?"], 2))
+    modeles.append(("ne commande pas", ["ne commande pas", f"chez {m}", "sans ce code."], 1))
+    if cr:
+        modeles.append(("le code de", ["le code", de(cr), f"chez {m}."], 1))
+    nom, lignes, hl = modeles[i % len(modeles)]
+    return {"kicker": kicker, "lignes": lignes, "hl": hl, "modele": nom}
+
+
+def mois_fr(day):
+    return f"{MOIS[day.month - 1]} {day.year}"
+
+
+def texts_offer(o, day):
+    # Les captions commencent par « Code promo <marque> <mois> » : c'est ce que les gens tapent dans la
+    # recherche TikTok / Instagram / YouTube (premier visiteur venu de la recherche : « code promo betclic »).
+    c = case_avent(day)
+    gain_txt = f"-{o['pct']} %" if o["pct"] else (o.get("gain") or "")
+    clair = render.first_clause(o.get("benefit") or "", 60).rstrip(" .")
+    if not gain_txt and clair and not clair.endswith("…"):
+        gain_txt = clair
+    head = f"Code promo {o['brand']} {mois_fr(day)}" + (f" : {gain_txt}" if gain_txt else "")
+    via = f"Le code de {o['creator']}." if o["creator"] else ""
+    avent = f"🎁 Case n°{c} du calendrier de l'avent Backed : un code de créateur par jour jusqu'au 24 décembre.\n" if c else ""
+    fin_tag = " #calendrierdelavent" if c else " #bonplan"
+    tags = f"#codepromo #codepromo{tag(o['brand'])[1:]} {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + fin_tag
     # Instagram n'accepte plus que 5 hashtags par publication (depuis déc. 2025) : sans #codepromo<marque>
-    insta_tags = f"#codepromo {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + " #bonplan #reduction"
-    # Avantage en clair, jamais coupé au milieu : s'il ne tient pas, la caption reste « Code promo <marque>. »
-    gain = render.first_clause(o.get("benefit") or "", 60).rstrip(" .")
-    accroche_tt = accroche if o["pct"] or o.get("gain") or not gain or gain.endswith("…") else f"Code promo {o['brand']} : {gain}."
-    tiktok = f"{accroche_tt} ⚡\nCode {o['code']}, {via}.\n{SIGN_LINK} → backed.fr\n\n{tags}"
-    insta = (f"{accroche} ⚡\n{render.short(o['benefit'], 120)}\nCode {o['code']}"
+    insta_tags = f"#codepromo {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + fin_tag + " #bonplan" * (not c) + " #reduction" * bool(c)
+    tiktok = (f"{head}, avec le code {o['code']} ⚡\n{avent}{via} {SIGN_LINK} → backed.fr\n{CTA_LIGNE}\n\n{tags}").replace("\n ", "\n")
+    insta = (f"{head} ⚡\n{render.short(o['benefit'], 120)}\nCode {o['code']}"
              + (f", partagé par {o['creator']}" if o["creator"] else "")
-             + f".\n\n{SIGN_LINK} → lien en bio\n\n{insta_tags}")
+             + f".\n\n{avent}{CTA_LIGNE}\n\n{SIGN_LINK} → lien en bio\n\n{insta_tags}")
     return tiktok, insta
 
 
@@ -360,20 +402,58 @@ def texts_tampon(o):
     return tiktok, insta
 
 
+def texts_calendrier():
+    insta = ("🎁 Le calendrier de l'avent Backed est ouvert : 24 jours, 24 codes.\n\n"
+             "Chaque soir à 19h, une case s'ouvre : le code d'un créateur que tu suis, vérifié, pour tes cadeaux de Noël. "
+             "Case n°1 ce soir.\n\nActive les notifications pour ne rater aucune case.\n"
+             "💬 Une marque à trouver pour tes cadeaux ? Écris-la en commentaire, on te trouve le code de ton créateur.\n\n"
+             f"{SIGN_LINK} → lien en bio\n\n#calendrierdelavent #codepromo #noel #cadeaudenoel #bonplan")
+    tiktok = ("Le calendrier de l'avent Backed : 24 jours, 24 codes 🎁 Chaque soir à 19h, le code d'un créateur. "
+              "Case n°1 ce soir, abonne-toi pour ne rater aucune case.\n"
+              "💬 Une marque à trouver pour tes cadeaux ? Écris-la en commentaire.\n\n"
+              "#calendrierdelavent #codepromo #noel #cadeaudenoel #bonplan")
+    return tiktok, insta
+
+
+def texts_gonfle(o, day):
+    c = case_avent(day)
+    via = f", le code de {o['creator']}" if o["creator"] else ""
+    detail = render.first_clause(o.get("benefit") or "", 80).rstrip(" .")
+    avent = f"🎁 Case n°{c} du calendrier de l'avent Backed.\n" if c else ""
+    base = f"Le prix dégonfle 🎈 Code promo {o['brand']} {mois_fr(day)} : -{o['pct']} % avec le code {o['code']}{via}."
+    insta = (f"{base}\n{detail}.\n\n{avent}{CTA_LIGNE}\n\n{SIGN_LINK} → lien en bio\n\n"
+             f"#codepromo {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + " #calendrierdelavent #reduction")
+    tiktok = (f"{base}\n{avent}{SIGN_LINK} → backed.fr\n{CTA_LIGNE}\n\n"
+              f"#codepromo #codepromo{tag(o['brand'])[1:]} {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + " #calendrierdelavent")
+    return tiktok, insta
+
+
+def texts_commentaire():
+    tiktok = ("Écris une marque en commentaire 👇 on te répond avec le code de ton créateur, vérifié. "
+              "Parfait pour les cadeaux de Noël.\n\n#codepromo #bonplan #noel #cadeaudenoel #backed")
+    insta = ("Écris une marque en commentaire 👇\nOn te répond avec le code de ton créateur, vérifié. "
+             f"Parfait pour les cadeaux de Noël.\n\n{SIGN_LINK} → lien en bio\n\n#codepromo #bonplan #noel #cadeaudenoel #backed")
+    return tiktok, insta
+
+
 def block_post(title, stem, tiktok, insta):
     files = (f"Images : `{stem}-instagram.png` (post Instagram 4:5) · `{stem}-tiktok.png` (TikTok, mode photo)\n")
     return f"## {title}\n\n{files}\n**TikTok**\n```\n{tiktok}\n```\n\n**Instagram**\n```\n{insta}\n```\n\n"
 
 
-def texts_youtube(o):
-    """Titre (100 caractères max) et description du Short YouTube."""
+def texts_youtube(o, day=None):
+    """Titre (100 caractères max) et description du Short YouTube. Le titre suit la recherche : « code promo
+    <marque> <mois> <année> », la remise, puis le code."""
     gain = o["disc"] or o.get("gain") or render.hook_gain(o.get("benefit") or "", 50).rstrip(" .…")
-    title = f"Code promo {o['brand']}" + (f" : {gain}" if gain else "")
-    if o["creator"] and len(title) + len(o["creator"]) + 14 <= 100:
-        title += f" (code de {o['creator']})"
+    title = f"Code promo {o['brand']}" + (f" {mois_fr(day)}" if day else "") + (f" : {gain}" if gain else "")
+    if len(title) + len(o["code"]) + 9 <= 100:
+        title += f" (code {o['code']})"
+    c = case_avent(day) if day else None
     desc = ((o["benefit"] + "\n" if o["benefit"] else "")
             + f"Code : {o['code']}" + (f", partagé par {o['creator']} dans sa vidéo YouTube" if o["creator"] else "")
-            + f"\n👉 backed.fr/marque/{o['slug']}\n\n{SIGN} Tous les codes promo des créateurs YouTube, "
+            + f"\n👉 backed.fr/marque/{o['slug']}\n\n"
+            + (f"🎁 Case n°{c} du calendrier de l'avent Backed : un code par jour jusqu'au 24 décembre.\n" if c else "")
+            + f"{CTA_LIGNE}\n\n{SIGN} Tous les codes promo des créateurs YouTube, "
             f"au même endroit. Gratuit, sans compte.\n\n#codepromo #codepromo{tag(o['brand'])[1:]} #bonplan #shorts")
     return title[:100], desc
 
@@ -546,6 +626,7 @@ def main():
         day = start + dt.timedelta(days=first + i)
         stem = f"{i + 1:02d}-{day.isoformat()}-{o['slug']}"
         name = f"{stem}.mp4"
+        o["accroche"], o["cta"] = accroche(o, day, i), CTA
         dur, stills = make_video("offre", o, os.path.join(a.out, name), i % 4)
         if dur and o.get("creator"):
             # Première image = couverture TikTok (thumbnailOffset 0) : créateur, logo et marque, remise.
@@ -554,7 +635,9 @@ def main():
             print(f"✅ {name} ({dur:.1f} s)", flush=True)
         vid_rows.append(stills)
         star = f" (⭐ {o['creator']})" if o.get("gros") else ""
-        md.append(block(f"{date_fr(day)} — {o['brand']}{star}", name, *texts_offer(o, day.weekday()), yt=texts_youtube(o)))
+        acc = o["accroche"]
+        md.append(block(f"{date_fr(day)} — {o['brand']}{star}", name, *texts_offer(o, day), yt=texts_youtube(o, day))
+                  + f"Accroche (modèle « {acc['modele']} ») : {' / '.join(acc['lignes'])}\n")
     for i in range(len(daily), 0 if only else 6):  # pas assez d'offres valables toute la semaine
         day = start + dt.timedelta(days=first + i)
         md.append(f"## {date_fr(day)} — pas de nouvelle vidéo\n\nPas assez d'offres valables toute la semaine : "
@@ -583,6 +666,45 @@ def main():
         post_files += rendu.rendre(posts.ticket(items, numero, posts.periode_fr(lundi, samedi)), os.path.join(a.out, stem))
         md.append(block_post(f"{date_fr(day)} — Ticket N°{numero} (les codes de la semaine)", stem, *texts_ticket(items, numero)))
         print(f"🧾 posts image : {', '.join(os.path.basename(p) for p in post_files)}", flush=True)
+    # Décembre : calendrier de l'avent (lancement le 1er), ticket à gratter en story à midi (le code tombe à 19h avec la
+    # vidéo), la plus grosse remise de la semaine en chiffre gonflé, et un appel aux commentaires (« écris une marque »).
+    jours = [(start + dt.timedelta(days=first + i), o) for i, o in enumerate(daily)]
+    if mot and any(case_avent(d) for d, _ in jours):
+        import posts
+        rendu = posts.Posts(browser=mot._browser)
+        md.append("# Décembre : calendrier de l'avent, à gratter, gonflé\n\nStories en 9:16 (story Instagram à midi) ; "
+                  "posts en 4:5 (post Instagram) et 9:16 (TikTok, mode photo).\n")
+        noms = []
+        for i, (d, o) in enumerate(jours):
+            if d.month == 12 and d.day == 1:
+                stem = f"00c-{d.isoformat()}-calendrier"
+                noms += rendu.rendre(posts.calendrier("instagram"), os.path.join(a.out, stem), formats=("instagram",))
+                noms += rendu.rendre(posts.calendrier("tiktok"), os.path.join(a.out, stem), formats=("tiktok",))
+                md.append(block_post(f"{date_fr(d)} — Lancement du calendrier de l'avent (10h)", stem, *texts_calendrier()))
+            c = case_avent(d)
+            if c:
+                stem = f"{i + 1:02d}g-{d.isoformat()}-gratte-{o['slug']}"
+                noms += rendu.rendre(posts.gratte(post_item(o), c), os.path.join(a.out, stem), formats=("story",))
+                md.append(f"## {date_fr(d)} — Story à gratter (12h, case {c})\n\nImage : `{stem}-story.png` (story Instagram, "
+                          "sans lien : le code tombe à 19h avec la vidéo)\n")
+        gros = [(d, o) for d, o in jours if o["pct"] and o["pct"] >= 15 and posts.fond_gonfle(o["pct"], "instagram")
+                and posts.fond_gonfle(o["pct"], "tiktok")]
+        if gros:
+            d, o = max(gros, key=lambda x: x[1]["pct"])
+            i = [x[1] for x in jours].index(o)
+            stem = f"{i + 1:02d}c-{d.isoformat()}-gonfle-{o['slug']}"
+            item = dict(post_item(o), detail=render.first_clause(o.get("benefit") or "", 60).rstrip(" ."))
+            for fmt in ("instagram", "tiktok"):
+                noms += rendu.rendre(posts.gonfle(item, fmt, case_avent(d), o["pct"]), os.path.join(a.out, stem), formats=(fmt,))
+            md.append(block_post(f"{date_fr(d)} — Gonflé : la plus grosse remise de la semaine (10h)", stem, *texts_gonfle(o, d)))
+        if len(jours) > 1:
+            d = jours[1][0]
+            stem = f"02c-{d.isoformat()}-ecris-une-marque"
+            noms += rendu.rendre(posts.typo(["ÉCRIS", "UNE", "MARQUE."], "acide", "en commentaire ↓ on te trouve le code", True),
+                                 os.path.join(a.out, stem))
+            md.append(block_post(f"{date_fr(d)} — Appel aux commentaires (12h)", stem, *texts_commentaire()))
+        post_files += noms
+        print(f"🎁 décembre : {', '.join(os.path.basename(p) for p in noms)}", flush=True)
     if not only:
         md.append(f"## {date_fr(start + dt.timedelta(days=7))} — Top 3\n\nIl sera généré le vendredi soir d'avant, avec "
                   "les chiffres de la semaine : c'est le premier fichier du lot suivant.\n")

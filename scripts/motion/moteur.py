@@ -88,6 +88,8 @@ def offer_data(o):
         "gainText": "" if o.get("disc") else (o.get("gain") or render.hook_gain(benefit or o["brand"], 46)),
         "remise": o.get("pct") or 0, "logo": logo, "logoStyle": style,
         "gros": bool(o.get("gros")),   # gros créateur : son nom fait le titre de la couverture
+        "accroche": o.get("accroche"),  # { kicker, lignes, hl } : la première seconde en typo géante
+        "cta": o.get("cta") or "",      # fin : appel aux commentaires
     }
 
 
@@ -105,7 +107,9 @@ class Moteur:
     def __enter__(self):
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch()
+        # CHROME : chemin d'un Chrome installé, si Playwright n'a pas téléchargé son Chromium (tests en local)
+        exe = os.environ.get("CHROME")
+        self._browser = self._pw.chromium.launch(**({"executable_path": exe} if exe else {}))
         self.page = None
         self._loaded = None
         return self

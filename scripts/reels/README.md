@@ -62,6 +62,31 @@ Les textes s'affichent aussi directement dans le résumé du run.
 Pour lancer à la main : **Actions → Vidéos de la semaine → Run workflow**
 (champ optionnel : date du premier jour).
 
+## Décembre 2026 : accroche, calendrier de l'avent, à gratter, gonflé
+
+Constat fin novembre : les vidéos plafonnaient autour de 200 vues sur TikTok et n'étaient regardées qu'une seconde en
+moyenne. Depuis le 1er décembre :
+
+- **Accroche** : chaque « Code du jour » s'ouvre sur 1,15 s de typo géante (violet, surligneur acide) avant la vidéo
+  habituelle (10,9 s au total). Quatre modèles tournent d'un jour à l'autre, pour voir lequel retient le mieux :
+  « fan d'Amixem ? voilà le code. », « tu paies encore plein pot chez X ? », « ne commande pas chez X sans ce code. »,
+  « le code d'Amixem chez X. ». Le modèle du jour est noté dans `publications.md` (ligne « Accroche »).
+- **Calendrier de l'avent** (1er au 24 décembre) : le code du jour est la case du jour (« CASE 3 » en haut de
+  l'accroche, « 🎁 Case n°3 » dans les légendes). Le 1er, un post de lancement « 24 jours. 24 codes. » sur la boîte
+  cadeau 3D (`00c-…-calendrier`).
+- **À gratter** : story Instagram de midi, le ticket à gratter 3D du jour (créateur, marque, remise ; le code reste
+  caché) : `NNg-…-gratte-<marque>-story.png`. Le code tombe à 19h avec la vidéo et la story à lien.
+- **Gonflé** : la plus grosse remise de la semaine (15 % et plus) en chiffre gonflé 3D, « le prix dégonfle. »
+  (`NNc-…-gonfle-<marque>`). Les chiffres rendus sont dans `scripts/motion/fonds/gonfle-<n>-4x5.jpg` et `-9x16.jpg`
+  (10, 15, 20, 25, 30, 40, 50) ; un autre chiffre est sauté.
+- **Commentaires** : la fin de chaque vidéo et chaque légende demandent une marque en commentaire ; un post
+  « ÉCRIS UNE MARQUE. » sort le 2e jour (`02c-…-ecris-une-marque`). On répond aux demandes avec un lot spécial.
+- **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
+  le code.
+
+Les rendus 3D (boîte cadeau, ticket à gratter, chiffres gonflés) viennent du studio three.js de la planche de branding ;
+ils sont stockés en JPEG dans `scripts/motion/fonds/` et les textes sont posés par `posts.py` (Chromium).
+
 ## Comment les offres sont choisies
 
 - Offres `Active` et non expirées, avec un code et une marque (nom + slug), comme sur le site.
