@@ -1,0 +1,315 @@
+<!-- Vidéos spéciales de décembre 2026 (1080×1920), dans la DA « grille » : aplats violet / acide / nuit, grain papier,
+     typo géante, surligneur acide. Un type par format, choisi par DATA.type :
+       typo       : 1 à 3 mots en typo géante qui claquent (Cyber Monday, « ÉCRIS UNE MARQUE. »), puis des lignes ou des
+                    bulles de commentaires, puis la fin Backed ;
+       gonfle     : le chiffre gonflé (rendu 3D détouré) gonfle, puis « le prix dégonfle. » et il se dégonfle ; le code ;
+       calendrier : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille des 24 cases, la case du jour ;
+       gratte     : story de midi, le ticket à gratter 3D, la pièce gratte un coin (on ne voit que des « ? »), le code
+                    tombe à 19h.
+     moteur.py injecte les polices, le style et les outils communs, et DATA. -->
+<meta charset="utf-8">
+<style>
+/*FONTS*/
+/*COMMUN_CSS*/
+#orb1, #orb2, #vignette { display: none !important; }
+#papier { position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .33; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 600px; }
+.sc { position: absolute; inset: 0; display: none; overflow: hidden; }
+.violet { background: var(--violet-depth); color: #fff; }
+.acide { background: var(--acid); color: var(--night); }
+.nuit { background: var(--night); color: #fff; }
+.c { position: absolute; left: 0; width: 1040px; text-align: center; white-space: nowrap; }
+.syne { font-family: var(--syne); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+.mono { font-family: var(--mono); font-weight: 800; letter-spacing: .2em; }
+.wmk { position: absolute; width: 900px; opacity: .14; transform: rotate(-14deg); pointer-events: none; }
+.lab { display: inline-block; background: var(--acid); color: var(--night); padding: 0 .14em; border-radius: .1em; transform: rotate(-2deg); }
+.labn { display: inline-block; background: var(--night); color: var(--acid); padding: 0 .14em; border-radius: .1em; transform: rotate(-2deg); }
+.img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mot { display: block; width: max-content; margin: 0 auto; }
+.mot + .mot { margin-top: .1em; }
+.bulle { position: absolute; left: 120px; width: 800px; box-sizing: border-box; border-radius: 40px; padding: 30px 38px; font: 700 54px var(--inter); line-height: 1.2; white-space: normal; text-align: left; }
+.bulle small { display: block; font: 800 28px var(--mono); letter-spacing: .14em; opacity: .7; margin-bottom: 8px; }
+.crow { position: absolute; left: 120px; width: 800px; height: 170px; box-sizing: border-box; border-radius: 30px; background: #1b1530; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 38px; }
+.crow .cb { font: 800 64px var(--syne); letter-spacing: -.04em; color: #fff; white-space: nowrap; line-height: 1; }
+.crow .cb small { display: block; font: 700 28px var(--inter); letter-spacing: 0; color: var(--lilas); margin-top: 12px; }
+.crow .cc { background: var(--acid); color: var(--night); font: 800 40px var(--mono); letter-spacing: .04em; padding: 16px 22px; border-radius: 16px; }
+.cell { position: absolute; width: 176px; height: 132px; }
+.cell svg { width: 100%; height: 100%; display: block; }
+.cell b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 58px var(--syne); letter-spacing: -.03em; }
+#quad { position: absolute; left: 0; top: 0; width: 600px; height: 300px; transform-origin: 0 0; }
+#coin { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e9d8ff 0%, #b98cff 45%, #7a3ad6 100%); box-shadow: 0 10px 22px rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; font: 800 70px var(--syne); color: #f3eaff; }
+.flake { position: absolute; width: 14px; height: 10px; background: #e4e4ee; clip-path: polygon(0 0, 100% 30%, 40% 100%); }
+</style>
+
+<div id="frame">
+  <div id="scenes"></div>
+  <div id="outro"></div>
+  <div id="papier"></div>
+</div>
+
+<script>
+window.DATA = /*DATA*/{ type: "typo", fond: "violet", mots: ["CYBER", "MON", "DAY."], hl: true,
+  pied: "les codes de tes créateurs, vérifiés", lignes: ["avant de payer,", "vérifie le code", "de ton créateur."], outro: true }/*END*/;
+/*COMMUN_JS*/
+
+const D = window.DATA;
+const S = [];   // [id, début, fin]
+let T = {}, END = 0, FIN = 0;
+const pop = (el, t, at, k = 1.35, d = .22) => { const p = prog(t, at, d); el.style.opacity = clamp(p * 4); return 1 + (k - 1) * (1 - back(p)); };
+const tk = (t, b) => `<svg viewBox="0 0 120 90"><path fill="${t}" d="M16 0H104A16 16 0 0 1 120 16V32A13 13 0 0 0 120 58V74A16 16 0 0 1 104 90H16A16 16 0 0 1 0 74V58A13 13 0 0 0 0 32V16A16 16 0 0 1 16 0Z"/></svg>`;
+function scene(id, cls, a, b, html) {
+  $("scenes").insertAdjacentHTML("beforeend", `<div class="sc ${cls}" id="${id}">${html}</div>`);
+  S.push([id, a, b]);
+}
+function fitLines(els, maxw, max) { els.forEach(el => { el.style.fontSize = Math.min(max, fitSize(el, maxw, max)) + "px"; }); }
+function stack(els, cy, gap = 18) {
+  const hs = els.map(e => e.offsetHeight), H = hs.reduce((a, b) => a + b, 0) + gap * (els.length - 1);
+  let y = cy - H / 2; els.forEach((e, i) => { e.style.top = y + "px"; y += hs[i] + gap; });
+}
+
+// ------------------------------------------------------------------ typo
+function setupTypo() {
+  const nm = D.mots.length;
+  T.s2 = .5 + nm * .16 + 1.3;
+  const s2 = D.bulles ? .7 * D.bulles.length + .9 : D.codes ? .45 * D.codes.length + 1.6 : (D.lignes ? 1.9 : 0);
+  FIN = T.s2 + s2; END = FIN + (D.outro === false ? .01 : 3.1);
+  const fond = D.fond || "violet", txt = fond === "acide" ? "var(--night)" : "#fff";
+  scene("s1", fond, 0, T.s2, `<div class="wmk" id="w1" style="right:-280px;bottom:-150px"></div><div class="c" id="mots"></div><div class="c mono" id="pied"></div>`);
+  $("w1").innerHTML = ticketSVG(fond === "acide" ? "#a8e000" : "#5a00b5", fond === "acide" ? "#c8ff3d" : "#9b2bff");
+  $("mots").innerHTML = D.mots.map((m, i) => `<div class="mot syne${D.hl && i === nm - 1 ? (fond === "acide" ? " labn" : " lab") : ""}" style="color:${D.hl && i === nm - 1 ? "" : txt}">${esc(m)}</div>`).join("");
+  $("pied").textContent = D.pied || ""; $("pied").style.color = fond === "acide" ? "var(--night)" : "#fff";
+  if (D.lignes) {
+    scene("s2", "nuit", T.s2, FIN, `<div class="c" id="lig"></div>`);
+    $("lig").innerHTML = D.lignes.map((l, i) => `<div class="mot syne${i === D.lignes.length - 1 ? " lab" : ""}">${esc(l)}</div>`).join("");
+  } else if (D.codes) {
+    scene("s2", "nuit", T.s2, FIN, `<div class="c mono" id="ck" style="font-size:32px;color:var(--acid)">${esc(D.codesTitre || "")}</div>` + D.codes.map((c, i) =>
+      `<div class="crow" id="cr${i}"><div class="cb"><span class="cbn">${esc(c.marque)}</span><small>${esc(c.gain)} · le code ${esc(de(c.createur))}</small></div><div class="cc">${esc(c.code)}</div></div>`).join("") +
+      `<div class="c syne" id="cf" style="font-size:64px"><span class="lab">codes vérifiés.</span></div>`);
+  } else if (D.bulles) {
+    scene("s2", "violet", T.s2, FIN, `<div class="wmk" id="w2" style="left:-300px;top:-160px"></div>` + D.bulles.map((b, i) =>
+      `<div class="bulle" id="bq${i}" style="background:#fff;color:var(--night)"><small>@TOI</small>${esc(b.q)}</div>` +
+      `<div class="bulle" id="br${i}" style="background:var(--acid);color:var(--night);left:200px;width:720px"><small>@BACKEDFR</small>${esc(b.r)}</div>`).join(""));
+    $("w2").innerHTML = ticketSVG("#5a00b5", "#9b2bff");
+  }
+}
+function layoutTypo() {
+  show($("s1"), true);
+  const ms = [...$("mots").children];
+  ms.forEach((m, i) => { m.style.fontSize = Math.min(330, fitSize(m, i === ms.length - 1 && D.hl ? 760 : 820, 330)) + "px"; });
+  $("pied").style.fontSize = Math.min(34, fitSize($("pied"), 820, 34)) + "px";
+  const h = $("mots").offsetHeight; $("mots").style.top = (820 - h / 2) + "px"; $("pied").style.top = (820 + h / 2 + 70) + "px";
+  show($("s1"), false);
+  if (D.lignes) { show($("s2"), true); const ls = [...$("lig").children]; fitLines(ls, 800, 170); const h2 = $("lig").offsetHeight; $("lig").style.top = (830 - h2 / 2) + "px"; show($("s2"), false); }
+  if (D.bulles) {
+    show($("s2"), true);
+    const hs = D.bulles.map((b, i) => $("bq" + i).offsetHeight + 16 + $("br" + i).offsetHeight);
+    let y = 830 - (hs.reduce((a, b) => a + b, 0) + 50 * (hs.length - 1)) / 2;
+    D.bulles.forEach((b, i) => { $("bq" + i).style.top = y + "px"; y += $("bq" + i).offsetHeight + 16; $("br" + i).style.top = y + "px"; y += $("br" + i).offsetHeight + 50; });
+    show($("s2"), false);
+  }
+  if (D.codes) {
+    show($("s2"), true);
+    const n = D.codes.length, H = 170, G = 26, top = 830 - (n * H + (n - 1) * G) / 2;
+    $("ck").style.top = (top - 90) + "px";
+    D.codes.forEach((c, i) => { const r = $("cr" + i); r.style.top = (top + i * (H + G)) + "px"; const b = r.querySelector(".cbn"); b.style.fontSize = Math.min(64, fitSize(b, 480, 64)) + "px"; });
+    $("cf").style.top = (top + n * (H + G) + 30) + "px";
+    show($("s2"), false);
+  }
+}
+function renderTypo(t) {
+  if (t < T.s2) {
+    [...$("mots").children].forEach((m, i) => { const k = pop(m, t, .05 + i * .16, 1.5, .2); m.style.transform = `scale(${k})${m.classList.contains("lab") || m.classList.contains("labn") ? " rotate(-2deg)" : ""}`; });
+    $("pied").style.transform = `scale(${pop($("pied"), t, .5 + D.mots.length * .16, 1.2)})`;
+  } else if (t < FIN) {
+    const l = t - T.s2;
+    if (D.lignes) [...$("lig").children].forEach((m, i) => { const k = pop(m, l, .04 + i * .18, 1.4); m.style.transform = `scale(${k})${m.classList.contains("lab") ? " rotate(-2deg)" : ""}`; });
+    if (D.codes) {
+      $("ck").style.opacity = clamp(prog(l, 0, .15));
+      D.codes.forEach((c, i) => { const r = $("cr" + i), p = prog(l, .1 + i * .45, .3); r.style.opacity = clamp(p * 3); r.style.transform = `translateX(${(1 - back(p)) * 140}px)`;
+        const cc = r.querySelector(".cc"), q = prog(l, .3 + i * .45, .25); cc.style.transform = `rotate(-3deg) scale(${1 + .3 * (1 - back(q))})`; cc.style.opacity = clamp(q * 3); });
+      $("cf").style.transform = `scale(${pop($("cf"), l, .15 + D.codes.length * .45, 1.4)})`;
+    }
+    if (D.bulles) D.bulles.forEach((b, i) => {
+      $("bq" + i).style.transform = `translateY(${(1 - eo(prog(l, .05 + i * .7, .25))) * 60}px)`; $("bq" + i).style.opacity = clamp(prog(l, .05 + i * .7, .15));
+      $("br" + i).style.transform = `translateY(${(1 - eo(prog(l, .4 + i * .7, .25))) * 60}px)`; $("br" + i).style.opacity = clamp(prog(l, .4 + i * .7, .15));
+    });
+  }
+}
+
+// ------------------------------------------------------------------ gonflé
+function setupGonfle() {
+  T.d = 1.45; T.code = 2.35; FIN = 4.6; END = FIN + 3.1;
+  scene("g1", "violet", 0, FIN, `<div style="position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(180deg,#3a0080 0%,#22004d 100%)"></div>
+    <img id="gimg" src="${D.png}" style="position:absolute;left:-20px;top:-150px;width:1080px;height:1920px;transform-origin:540px 1043px">
+    <div class="c mono" id="gk" style="font-size:32px;top:300px"></div>
+    <div class="c syne" id="gt1" style="top:370px">le prix</div><div class="c syne" id="gt2" style="top:520px"><span class="lab">dégonfle.</span></div>
+        <div class="c" id="gb" style="top:1160px"><div class="syne" id="gbr" style="font-size:70px"></div><div style="margin-top:22px"><span class="mono" id="gcode" style="display:inline-block;background:var(--acid);color:var(--night);padding:14px 30px;border-radius:16px;font-size:64px;letter-spacing:.06em;transform:rotate(-2deg)"></span></div>
+    <div class="mono" id="gcr" style="font-size:28px;margin-top:22px"></div></div>`);
+}
+function layoutGonfle() {
+  show($("g1"), true);
+  $("gk").innerHTML = D.kicker ? esc(D.kicker) : "";
+  fitLines([$("gt1")], 700, 150); fitLines([$("gt2")], 780, 170);
+  $("gbr").textContent = `chez ${D.marque}`; fitLines([$("gbr")], 800, 80);
+  $("gcode").textContent = D.code; $("gcr").textContent = D.createur ? `LE CODE ${de(D.createur).toUpperCase()} · BACKED.FR` : "BACKED.FR";
+  show($("g1"), false);
+}
+function renderGonfle(t) {
+  if (t >= FIN) return;
+  $("gk").style.opacity = clamp(prog(t, 0, .1) * 2);
+  $("gt1").style.transform = `scale(${pop($("gt1"), t, .15, 1.4)})`;
+  $("gt2").style.transform = `scale(${pop($("gt2"), t, T.d, 1.6)}) rotate(-2deg)`;
+  // gonfle (ressort, écrasement), puis se dégonfle quand « dégonfle. » claque
+  const g = prog(t, .05, .9), s = g <= 0 ? .02 : 1 - Math.exp(-6 * g) * Math.cos(11 * g) * .98;
+  const w = Math.sin(t * 9) * .04 * Math.exp(-2.2 * Math.max(0, t - .4));
+  const dg = eio(prog(t, T.d, .5)), wob = Math.sin(Math.max(0, t - T.d) * 16) * .05 * Math.exp(-4 * Math.max(0, t - T.d)) * (t > T.d ? 1 : 0);
+  const sx = s * (1 + w) * (1 + .14 * dg + wob), sy = s * (1 - w) * (1 - .3 * dg - wob);
+  $("gimg").style.transform = `translateY(${dg * 70}px) scale(${sx}, ${sy})`;
+  $("gb").style.transform = `scale(${pop($("gb"), t, T.code, 1.3)})`;
+}
+
+// ------------------------------------------------------------------ calendrier
+function setupCalendrier() {
+  T.s2 = 1.7; T.lit = 2.95; T.s3 = 3.75; FIN = 5.5; END = FIN + 3.1;
+  scene("k1", "violet", 0, T.s2, `<img class="img" id="kimg" src="${D.img}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,15,.6) 0%,rgba(7,8,15,0) 45%)"></div>
+    <div class="c mono" id="kk" style="font-size:32px;top:300px">LE CALENDRIER DE L'AVENT BACKED</div>
+    <div class="c syne" id="kt1" style="top:370px">24 jours.</div><div class="c syne" id="kt2" style="top:560px"><span class="lab">24 codes.</span></div>`);
+  let cells = "";
+  for (let i = 0; i < 24; i++) cells += `<div class="cell" id="cl${i}">${tk("#07080f")}<b style="color:var(--acid)">${i + 1}</b></div>`;
+  scene("k2", "acide", T.s2, T.s3, `${cells}<div class="c syne" id="kc" style="top:1190px;line-height:1.1"><div class="mot">une case par jour,</div><div class="mot">du 1er au 24 décembre.</div></div>`);
+  scene("k3", "violet", T.s3, FIN, `<div class="wmk" id="w3" style="right:-300px;bottom:-140px"></div>
+    <div id="big" style="position:absolute;left:220px;top:420px;width:600px;height:450px">${tk("#ffffff")}<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 300px var(--syne);color:var(--vio);letter-spacing:-.05em">${D.case || 1}</b></div>
+    <div class="c syne" id="kd" style="top:960px">case n°${D.case || 1} :</div><div class="c syne" id="ke" style="top:1110px"><span class="lab">ce soir, 19h.</span></div>
+    <div class="c mono" id="kf" style="top:1290px;font-size:30px">ACTIVE LES NOTIFS · BACKED.FR</div>`);
+}
+function layoutCalendrier() {
+  show($("k2"), true); fitLines([...$("kc").children], 780, 64); show($("k2"), false);
+  show($("k1"), true); fitLines([$("kt1")], 800, 190); fitLines([$("kt2")], 760, 190); show($("k1"), false);
+  for (let i = 0; i < 24; i++) { const c = i % 4, r = Math.floor(i / 4); const el = $("cl" + i); el.style.left = (132 + c * 200) + "px"; el.style.top = (300 + r * 150) + "px"; }
+  $("w3").innerHTML = ticketSVG("#5a00b5", "#9b2bff");
+  show($("k3"), true); fitLines([$("kd")], 800, 130); fitLines([$("ke")], 780, 150); show($("k3"), false);
+}
+function renderCalendrier(t) {
+  if (t < T.s2) {
+    $("kimg").style.transform = `scale(${1 + .08 * t / T.s2})`;
+    $("kt1").style.transform = `scale(${pop($("kt1"), t, .15, 1.5)})`;
+    $("kt2").style.transform = `scale(${pop($("kt2"), t, .45, 1.5)}) rotate(-2deg)`;
+  } else if (t < T.s3) {
+    for (let i = 0; i < 24; i++) {
+      const el = $("cl" + i), k = pop(el, t, T.s2 + .05 + i * .035, 1.5, .18);
+      const lit = i === (D.case || 1) - 1 && t >= T.lit, pl = Math.sin(Math.PI * clamp((t - T.lit) / .35));
+      el.querySelector("path").setAttribute("fill", lit ? "#8b00ff" : "#07080f");
+      el.querySelector("b").style.color = lit ? "#ffffff" : "var(--acid)";
+      el.style.transform = `scale(${k * (lit ? 1 + .35 * pl : 1)}) rotate(${lit ? -6 * pl : 0}deg)`; el.style.zIndex = lit ? 3 : 1;
+    }
+    $("kc").style.transform = `scale(${pop($("kc"), t, T.s2 + .9, 1.2)})`;
+  } else if (t < FIN) {
+    const l = t - T.s3;
+    $("big").style.transform = `scale(${pop($("big"), l, .02, 1.6, .3)}) rotate(-4deg)`;
+    $("kd").style.transform = `scale(${pop($("kd"), l, .3, 1.3)})`;
+    $("ke").style.transform = `scale(${pop($("ke"), l, .5, 1.4)}) rotate(-2deg)`;
+    $("kf").style.opacity = clamp(prog(l, .8, .2));
+  }
+}
+
+// ------------------------------------------------------------------ à gratter (story de midi)
+function homographie(src, dst) {
+  // matrice 3×3 qui envoie les 4 points src sur les 4 points dst (transform CSS matrix3d)
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let c = 0; c < 8; c++) {   // Gauss
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const h = b.map((v, i) => v / A[i][i]);
+  return `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
+}
+const PATH = [[40, 70], [560, 60], [70, 150], [540, 140], [90, 230], [430, 220]];   // la pièce, en zigzag
+function pathAt(p) {
+  const seg = PATH.length - 1, f = clamp(p) * seg, i = Math.min(seg - 1, Math.floor(f)), q = f - i;
+  return [lerp(PATH[i][0], PATH[i + 1][0], q), lerp(PATH[i][1], PATH[i + 1][1], q), i, q];
+}
+function setupGratte() {
+  T.sc0 = .9; T.sc1 = 3.4; FIN = 5.4; END = 6.2;
+  scene("r1", "nuit", 0, END + 1, `<img class="img" id="rimg" src="${D.img}">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,15,.65) 0%,rgba(7,8,15,0) 36%,rgba(7,8,15,0) 62%,rgba(7,8,15,.7) 100%)"></div>
+    <div id="rq"><div id="quad"><canvas id="rc" width="600" height="300"></canvas><div id="coin">b</div><div id="flk"></div></div></div>
+    <div class="c mono" id="rk" style="font-size:32px;top:300px"></div>
+    <div class="c syne" id="rt" style="top:360px">gratte.</div>
+    <div class="c syne" id="rs" style="top:560px;font-size:56px;line-height:1.15"></div>
+    <div class="c syne" id="rg" style="top:1230px"></div>
+    <div class="c mono" id="rf" style="top:1390px;font-size:34px">LE CODE TOMBE À 19H ↓</div>`);
+}
+function layoutGratte() {
+  show($("r1"), true);
+  const k = (D.kicker || "").split("·").map(x => x.trim());
+  $("rk").innerHTML = k.length > 1 ? `${esc(k[0])} <span class="labn" style="padding:4px 12px;font-size:30px;letter-spacing:.1em">${esc(k.slice(1).join(" · "))}</span>` : esc(k[0]);
+  fitLines([$("rt")], 640, 230);
+  $("rs").innerHTML = (D.createur ? `<div class="mot">le code ${esc(de(D.createur))}</div>` : "") + `<div class="mot">chez ${esc(D.marque)}</div>`;
+  fitLines([...$("rs").children], 780, 56);
+  $("rg").textContent = D.gain || ""; fitLines([$("rg")], 700, 150);
+  $("quad").style.transform = homographie([[0, 0], [600, 0], [600, 300], [0, 300]], D.quad);
+  $("flk").innerHTML = Array.from({ length: 26 }, (_, i) => `<div class="flake" id="fk${i}"></div>`).join("");
+  show($("r1"), false);
+}
+function renderGratte(t) {
+  $("rimg").style.transform = `scale(${1 + .05 * t / END})`; $("rq").style.transform = `scale(${1 + .05 * t / END})`; $("rq").style.transformOrigin = "540px 960px";
+  $("rk").style.opacity = clamp(prog(t, 0, .1) * 2);
+  $("rt").style.transform = `scale(${pop($("rt"), t, .1, 1.5)})`;
+  $("rs").style.transform = `scale(${pop($("rs"), t, .4, 1.2)})`;
+  $("rg").style.transform = `scale(${pop($("rg"), t, 1.2, 1.5)})`;
+  const pf = .5 + .5 * Math.sin(t * 7); $("rf").style.opacity = t > 2 ? .55 + .45 * pf : clamp(prog(t, 1.8, .2));
+  // la pièce gratte : traits acide sous l'argent, et seulement des « ? » dessous
+  const p = prog(t, T.sc0, T.sc1 - T.sc0), [cx, cy, seg, q] = pathAt(p), g = $("rc").getContext("2d");
+  g.clearRect(0, 0, 600, 300);
+  if (p > 0) {
+    g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 58; g.strokeStyle = "#c8ff3d";
+    g.beginPath(); g.moveTo(PATH[0][0], PATH[0][1]);
+    for (let i = 1; i <= seg; i++) g.lineTo(PATH[i][0], PATH[i][1]);
+    g.lineTo(cx, cy); g.stroke();
+    g.globalCompositeOperation = "source-atop"; g.fillStyle = "#07080f"; g.font = "800 64px Syne";
+    for (let y = 70; y < 300; y += 80) for (let x = 20; x < 600; x += 70) g.fillText("?", x + (y % 160 ? 30 : 0), y);
+    g.restore();
+  }
+  const on = t > T.sc0 - .3 && t < T.sc1 + .4;
+  $("coin").style.opacity = on ? clamp(prog(t, T.sc0 - .3, .25)) * (1 - clamp(prog(t, T.sc1, .4))) : 0;
+  $("coin").style.left = cx + "px"; $("coin").style.top = (cy - 10) + "px"; $("coin").style.transform = `rotate(${-30 + 15 * Math.sin(t * 12)}deg)`;
+  for (let i = 0; i < 26; i++) {
+    const born = T.sc0 + i * (T.sc1 - T.sc0) / 26, a = t - born, el = $("fk" + i);
+    if (a < 0 || a > 1.2) { el.style.opacity = 0; continue; }
+    const [bx, by] = pathAt((born - T.sc0) / (T.sc1 - T.sc0));
+    el.style.opacity = 1 - a / 1.2;
+    el.style.transform = `translate(${bx + (i % 2 ? 1 : -1) * 60 * a}px, ${by + 260 * a * a - 40 * a}px) rotate(${i * 40 + a * 300}deg)`;
+  }
+}
+
+// ------------------------------------------------------------------ commun
+const TYPES = { typo: [setupTypo, layoutTypo, renderTypo], gonfle: [setupGonfle, layoutGonfle, renderGonfle],
+  calendrier: [setupCalendrier, layoutCalendrier, renderCalendrier], gratte: [setupGratte, layoutGratte, renderGratte] };
+const [SETUP, LAYOUT, RENDER] = TYPES[D.type];
+const COUV = { typo: () => T.s2 - .05, gonfle: () => T.code + .6, calendrier: () => T.s2 - .05, gratte: () => 2.6 };
+SETUP();
+window.DUREE = END; window.OUTRO_T = D.outro === false ? END - .9 : FIN;
+window.CUTS = [0, ...S.slice(1).map(s => s[1]).filter(x => x < END), ...(D.outro === false ? [] : [FIN]), END].filter((x, i, a) => i === 0 || x > a[i - 1]);
+window.CLICKS = [];
+function setup() {
+  if (D.cover) setCover(D.cover[0], D.cover[1], D.cover[2] || "");
+  LAYOUT();
+}
+function render(t) {
+  renderBackground(t, .95);
+  S.forEach(([id, a, b]) => { const on = t >= a && t < b && (D.outro === false || t < FIN); show($(id), on); if (on && a > 0) { const w = eo(prog(t, a, .16)); $(id).style.clipPath = w < 1 ? `inset(${(1 - w) * 100}% 0 0 0)` : "none"; } });
+  // image 0 = couverture TikTok (thumbnailOffset 0) : la première scène, complète, le temps d'une image
+  RENDER(t < .034 ? COUV[D.type]() : t);
+  if (D.outro !== false) renderOutro(t, FIN);
+}
+boot();
+</script>

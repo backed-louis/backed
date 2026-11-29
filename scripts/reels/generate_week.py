@@ -220,10 +220,11 @@ def pick_offers(data, today, n_daily=6, n_top=3, valid_until=None, only=None, tr
         # précis (ex. « Saily:SQUEEZIE »).
         daily = []
         for m in only:
+            m, _, jour = m.partition("@")   # « Marque:CODE@AAAA-MM-JJ » impose aussi le jour de publication
             brand, _, code = (part.strip().lower() for part in m.partition(":"))
             mine = [o for o in offers if o["brand"].lower() == brand and (not code or o["code"].lower() == code)]
             if mine:
-                daily.append(best(mine))
+                daily.append(dict(best(mine), jour=dt.date.fromisoformat(jour.strip()) if jour.strip() else None))
         pick_offers.plus_copie = None
         return daily, [], len(data["offers"]), len(creators), since, []
     # Codes du jour et top 3 : l'offre doit tenir jusqu'à la fin de la semaine (la vidéo reste en ligne après sa
@@ -436,6 +437,12 @@ def texts_commentaire():
     return tiktok, insta
 
 
+def block_special(title, name, tiktok, insta):
+    """Vidéo spéciale (décembre) : Reel Instagram à 10h, TikTok à 12h."""
+    return (f"## {title}\n\nVidéo spéciale : `{name}` (Reel Instagram à 10h, TikTok à 12h)\n\n"
+            f"**TikTok**\n```\n{tiktok}\n```\n\n**Instagram**\n```\n{insta}\n```\n\n")
+
+
 def block_post(title, stem, tiktok, insta):
     files = (f"Images : `{stem}-instagram.png` (post Instagram 4:5) · `{stem}-tiktok.png` (TikTok, mode photo)\n")
     return f"## {title}\n\n{files}\n**TikTok**\n```\n{tiktok}\n```\n\n**Instagram**\n```\n{insta}\n```\n\n"
@@ -535,7 +542,8 @@ def main():
     ap.add_argument("--no-logo", action="store_true", help="Ne télécharge pas les logos des marques")
     ap.add_argument("--classique", action="store_true", help="Anciennes vidéos (Pillow) au lieu des vidéos premium (Chromium)")
     ap.add_argument("--marques", help="Marques imposées, séparées par des virgules, un jour chacune à partir de --start "
-                                      "(lot spécial : pas de top 3). « Marque » prend le code de son plus gros créateur, « Marque:CODE » impose un code")
+                                      "(lot spécial : pas de top 3). « Marque » prend le code de son plus gros créateur, « Marque:CODE » impose un code, "
+                                      "« Marque:CODE@AAAA-MM-JJ » impose aussi le jour (plusieurs codes le même jour possibles)")
     a = ap.parse_args()
 
     data = json.load(open(a.fixture, encoding="utf-8")) if a.fixture else load_from_airtable()
@@ -622,8 +630,9 @@ def main():
         md.append("### Marques écartées faute de logo net\n\n" + ", ".join(pick_offers.no_logo)
                   + "\n\nAjouter un logo carré (au moins 180 px) dans scripts/reels/logos/<slug>.png ou son adresse "
                   "dans scripts/reels/logos/sources.json.\n")
+    jour_de = lambda i, o: o.get("jour") or start + dt.timedelta(days=first + i)  # noqa: E731
     for i, o in enumerate(daily):
-        day = start + dt.timedelta(days=first + i)
+        day = jour_de(i, o)
         stem = f"{i + 1:02d}-{day.isoformat()}-{o['slug']}"
         name = f"{stem}.mp4"
         o["accroche"], o["cta"] = accroche(o, day, i), CTA
@@ -645,7 +654,8 @@ def main():
     # Posts image (Instagram + TikTok mode photo), dans la grille de novembre 2026 : le tampon « le plus copié » du
     # mercredi et le ticket de caisse du dimanche suivant (les codes déjà sortis dans la semaine, rien d'avance).
     post_files = []
-    if mot and daily and not only:
+    avent = any(case_avent(start + dt.timedelta(days=first + k)) for k in range(7))
+    if mot and daily and not only and not avent:   # décembre (calendrier de l'avent) : tout en vidéo, pas de posts image
         import posts
         rendu = posts.Posts(browser=mot._browser)
         md.append("# Posts image\n\nPublier en post Instagram (pas en Reel) et en post photo TikTok.\n")
@@ -666,43 +676,58 @@ def main():
         post_files += rendu.rendre(posts.ticket(items, numero, posts.periode_fr(lundi, samedi)), os.path.join(a.out, stem))
         md.append(block_post(f"{date_fr(day)} — Ticket N°{numero} (les codes de la semaine)", stem, *texts_ticket(items, numero)))
         print(f"🧾 posts image : {', '.join(os.path.basename(p) for p in post_files)}", flush=True)
-    # Décembre : calendrier de l'avent (lancement le 1er), ticket à gratter en story à midi (le code tombe à 19h avec la
-    # vidéo), la plus grosse remise de la semaine en chiffre gonflé, et un appel aux commentaires (« écris une marque »).
-    jours = [(start + dt.timedelta(days=first + i), o) for i, o in enumerate(daily)]
+    # Décembre : tout en vidéo (special.html), dans la DA « grille ». Lancement du calendrier de l'avent le 1er ; chaque
+    # jour, le ticket à gratter en story vidéo à midi (le code tombe à 19h avec la vidéo du jour) ; un jour par lot,
+    # « écris une marque » (les commentaires) ; un autre, la plus grosse remise de la semaine en chiffre gonflé.
+    # Vidéos spéciales : Reel Instagram à 10h et TikTok à 12h (voir plan_buffer.py).
+    jours = [(jour_de(i, o), o) for i, o in enumerate(daily)]
     if mot and any(case_avent(d) for d, _ in jours):
-        import posts
-        rendu = posts.Posts(browser=mot._browser)
-        md.append("# Décembre : calendrier de l'avent, à gratter, gonflé\n\nStories en 9:16 (story Instagram à midi) ; "
-                  "posts en 4:5 (post Instagram) et 9:16 (TikTok, mode photo).\n")
+        import special
+        md.append("# Décembre : calendrier de l'avent, à gratter, gonflé, commentaires\n\nTout en vidéo 9:16. Vidéos "
+                  "spéciales : Reel Instagram à 10h et vidéo TikTok à 12h. Ticket à gratter : story Instagram vidéo à midi, "
+                  "sans lien (le code tombe à 19h avec la vidéo du jour).\n")
         noms = []
+
+        def spe(data, nom):
+            path = os.path.join(a.out, nom)
+            if not a.no_video:
+                mot.video("special.html", data, path)
+                print(f"✅ {nom}", flush=True)
+            vid_rows.append(mot.images("special.html", data))
+            noms.append(path)
+
+        dates = sorted({d for d, _ in jours if case_avent(d)})
+        autres = [d for d in dates if d.day != 1]
+        dec1 = any(d.day == 1 for d in dates)
+        # « écris une marque » : le lendemain du lancement, sinon le 2e jour du lot
+        ecris = autres[0] if dec1 and autres else (autres[1] if len(autres) > 1 else None)
         for i, (d, o) in enumerate(jours):
-            if d.month == 12 and d.day == 1:
-                stem = f"00c-{d.isoformat()}-calendrier"
-                noms += rendu.rendre(posts.calendrier("instagram"), os.path.join(a.out, stem), formats=("instagram",))
-                noms += rendu.rendre(posts.calendrier("tiktok"), os.path.join(a.out, stem), formats=("tiktok",))
-                md.append(block_post(f"{date_fr(d)} — Lancement du calendrier de l'avent (10h)", stem, *texts_calendrier()))
             c = case_avent(d)
             if c:
-                stem = f"{i + 1:02d}g-{d.isoformat()}-gratte-{o['slug']}"
-                noms += rendu.rendre(posts.gratte(post_item(o), c), os.path.join(a.out, stem), formats=("story",))
-                md.append(f"## {date_fr(d)} — Story à gratter (12h, case {c})\n\nImage : `{stem}-story.png` (story Instagram, "
+                nom = f"{i + 1:02d}g-{d.isoformat()}-gratte-{o['slug']}.mp4"
+                spe(special.gratte(o, couverture.gain_court(o), c), nom)
+                md.append(f"## {date_fr(d)} — Story à gratter (12h, case {c})\n\nStory vidéo : `{nom}` (story Instagram, "
                           "sans lien : le code tombe à 19h avec la vidéo)\n")
-        gros = [(d, o) for d, o in jours if o["pct"] and o["pct"] >= 15 and posts.fond_gonfle(o["pct"], "instagram")
-                and posts.fond_gonfle(o["pct"], "tiktok")]
+        if dec1:
+            d = next(d for d in dates if d.day == 1)
+            nom = f"00c-{d.isoformat()}-calendrier.mp4"
+            spe(special.calendrier(1), nom)
+            md.append(block_special(f"{date_fr(d)} — Lancement du calendrier de l'avent", nom, *texts_calendrier()))
+        if ecris:
+            sortis = [o for d, o in jours if d < ecris] or [o for d, o in jours if d != ecris]
+            bulles = [{"q": f"code promo {o['brand']} ?", "r": f"{o['code']}, le code {de(o['creator'])} : {couverture.gain_court(o)}"
+                       if o["creator"] else f"{o['code']} : {couverture.gain_court(o)}"} for o in sortis[-2:]]
+            nom = f"{[x[0] for x in jours].index(ecris) + 1:02d}c-{ecris.isoformat()}-ecris-une-marque.mp4"
+            spe(special.typo(["ÉCRIS", "UNE", "MARQUE."], "acide", "en commentaire ↓ on te trouve le code", bulles=bulles,
+                             cover=["UNE MARQUE À TROUVER ?", "écris-la en commentaire", "on te trouve le code de ton créateur"]), nom)
+            md.append(block_special(f"{date_fr(ecris)} — Écris une marque (commentaires)", nom, *texts_commentaire()))
+        gros = [(d, o) for d, o in jours if o["pct"] and o["pct"] >= 15 and case_avent(d) and d.day != 1 and d != ecris
+                and os.path.exists(os.path.join(special.FONDS, f"gonfle-{o['pct']}-alpha.webp"))]
         if gros:
             d, o = max(gros, key=lambda x: x[1]["pct"])
-            i = [x[1] for x in jours].index(o)
-            stem = f"{i + 1:02d}c-{d.isoformat()}-gonfle-{o['slug']}"
-            item = dict(post_item(o), detail=render.first_clause(o.get("benefit") or "", 60).rstrip(" ."))
-            for fmt in ("instagram", "tiktok"):
-                noms += rendu.rendre(posts.gonfle(item, fmt, case_avent(d), o["pct"]), os.path.join(a.out, stem), formats=(fmt,))
-            md.append(block_post(f"{date_fr(d)} — Gonflé : la plus grosse remise de la semaine (10h)", stem, *texts_gonfle(o, d)))
-        if len(jours) > 1:
-            d = jours[1][0]
-            stem = f"02c-{d.isoformat()}-ecris-une-marque"
-            noms += rendu.rendre(posts.typo(["ÉCRIS", "UNE", "MARQUE."], "acide", "en commentaire ↓ on te trouve le code", True),
-                                 os.path.join(a.out, stem))
-            md.append(block_post(f"{date_fr(d)} — Appel aux commentaires (12h)", stem, *texts_commentaire()))
+            nom = f"{[x[1] for x in jours].index(o) + 1:02d}c-{d.isoformat()}-gonfle-{o['slug']}.mp4"
+            spe(special.gonfle(o, o["pct"], case_avent(d)), nom)
+            md.append(block_special(f"{date_fr(d)} — Gonflé : la plus grosse remise de la semaine", nom, *texts_gonfle(o, d)))
         post_files += noms
         print(f"🎁 décembre : {', '.join(os.path.basename(p) for p in noms)}", flush=True)
     if not only:

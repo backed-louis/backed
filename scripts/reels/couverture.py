@@ -31,13 +31,20 @@ IMAGES = 2             # images de couverture ajoutées au début de la vidéo
 
 
 # ------------------------------------------------------------------ dessin
+def _grain(img, k=0.1):
+    """Grain papier (DA de décembre 2026) : bruit fin en multiplication."""
+    import numpy as np
+    rng = np.random.default_rng(7)
+    n = rng.normal(1.0, k, (H, W, 1)).clip(0.75, 1.0)
+    a = np.asarray(img.convert("RGB"), dtype=np.float32) * n
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
+
+
 def _base(violet=False):
+    # décembre 2026 : les couvertures passent sur l'aplat violet à grain papier (fini le fond nuit au halo)
     img = Image.new("RGB", (W, H), NIGHT)
-    if violet:
-        img.paste(violet_bg())
-    else:
-        halo_bg(img)
-    img = img.convert("RGBA")
+    img.paste(violet_bg())
+    img = _grain(img).convert("RGBA")
     return img, ImageDraw.Draw(img)
 
 
@@ -106,7 +113,8 @@ def gain_court(o):
 
 def _offre(off, createur, marque, logo, gain):
     img, d = _base()
-    _tc(d, 540, START + 30 + off, "le code de", F("syne", 72), OFF)
+    lead = "le code d'" if createur[:1].lower() in "aeiouyhéèêàâîôû" else "le code de"
+    _tc(d, 540, START + 30 + off, lead, F("syne", 72), OFF)
     ls, f = _lines(d, createur, 900, 150, 80)
     y = START + 110 + off
     for ln in ls:

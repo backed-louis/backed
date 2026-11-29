@@ -6,9 +6,9 @@ leurs réglages Buffer. Pour un même jour, c'est le lot le plus récent qui com
 
   python3 scripts/reels/plan_buffer.py --depuis 2026-12-01 [--jusqu-a 2026-12-07] > plan.json
 
-Rythme (décembre 2026) : un code par jour, le même partout.
-- 10h : post Instagram (calendrier, gonflé, « écris une marque », tampon, ticket) ;
-- 12h : story Instagram « à gratter » (sans lien) et post photo TikTok du même post ;
+Rythme (décembre 2026) : un code par jour, le même partout, tout en vidéo.
+- 10h : Reel Instagram de la vidéo spéciale du jour s'il y en a une (calendrier, gonflé, « écris une marque ») ;
+- 12h : story Instagram vidéo « à gratter » (sans lien) et la vidéo spéciale sur TikTok ;
 - 19h (samedi et dimanche : 18h) : vidéo TikTok, Reel Instagram, story Instagram avec le lien (rappel : Buffer ne
   publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après.
 Couvertures : TikTok thumbnailOffset 0 (couverture « LE CODE DE »), Instagram 1000 ms.
@@ -80,6 +80,21 @@ def plan_lot(md, raw):
             if b.get("yt_title"):
                 add(day, "yt-short", YT, hy, b["yt_desc"], vid, {"youtube": {
                     "type": "short", "title": b["yt_title"], "categoryId": "26", "notifySubscribers": False, "madeForKids": False}})
+            continue
+        sp = re.search(r"Vidéo spéciale : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+)\.mp4)`", sec)
+        if sp:   # décembre : calendrier, gonflé, « écris une marque » — Reel Instagram à 10h, TikTok à 12h
+            name, _, iso, kind = sp.groups()
+            day = dt.date.fromisoformat(iso)
+            vid = {"type": "video", "url": raw + name}
+            add(day, f"ig-reel-{kind}", IG, "10:00", b.get("Instagram", ""), dict(vid, thumbnailOffset=1000),
+                {"instagram": {"type": "reel", "shouldShareToFeed": True}})
+            add(day, f"tt-video-{kind}", TT, "12:00", b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
+            continue
+        gv = re.search(r"Story vidéo : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+\.mp4)`", sec)
+        if gv:   # ticket à gratter en vidéo, story Instagram de midi, sans lien
+            day = dt.date.fromisoformat(gv.group(3))
+            add(day, "ig-gratte", IG, "12:00", "", {"type": "video", "url": raw + gv.group(1)},
+                {"instagram": {"type": "story", "shouldShareToFeed": False}})
             continue
         g = re.search(r"Image : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+-story\.png)`", sec)
         if g:
