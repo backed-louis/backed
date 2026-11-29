@@ -1,212 +1,95 @@
-<!-- Vidéo premium « Code du jour » : 1080×1920, ~9,7 s. Accroche (« Code du jour » + logo et marque, puis une carte
-     premium en 3D avec l'avantage et le code à moitié masqué) ; la même carte se redresse, le code se dévoile et il est copié,
-     le code s'envole et se colle au paiement, fin Backed.
+<!-- Vidéo « Code du jour » : 1080×1920, ~9,5 s, dans la DA de décembre 2026 (aplats violet / acide / nuit, grain papier,
+     typo géante, surligneur acide, tampon). Cinq plans, coupes franches :
+       1. accroche (violet) : 1,15 s de typo géante pour arrêter le pouce ; « CASE N » du calendrier de l'avent ;
+       2. l'offre (acide) : logo et marque, la remise en énorme, ce qu'elle couvre ;
+       3. le code (nuit) : il se tape lettre par lettre dans l'étiquette acide, le tampon « CODE VÉRIFIÉ » tombe dessus ;
+       4. le paiement (violet) : « tu paies moins. et tu soutiens <créateur>. » ;
+       5. fin Backed (commun.js), avec l'appel aux commentaires.
      moteur.py injecte les polices (FONTS), le style et les outils communs (COMMUN_CSS, COMMUN_JS) et l'offre (DATA). -->
 <meta charset="utf-8">
 <style>
 /*FONTS*/
 /*COMMUN_CSS*/
-/* accroche : en-tête, puis la carte premium (avantage + code à moitié masqué) */
-#head { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 24px; }
-#head .lab { font: 800 24px var(--mono); letter-spacing: .34em; color: var(--lilas); white-space: nowrap; }
-#head .br { font-family: var(--syne); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; margin-top: 4px; }
-#hstage { position: absolute; inset: 0; perspective: 1900px; }
-#hcard { position: absolute; left: 120px; width: 800px; border-radius: 48px; overflow: hidden;
-  background: var(--violet-depth); isolation: isolate;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.28), 0 70px 130px rgba(0,0,0,.6), 0 40px 160px -30px rgba(139,0,255,.75); }
-#hcard .wm { z-index: -1; }
-#hshine { position: absolute; top: -60%; width: 220px; height: 220%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.2), rgba(255,255,255,0)); transform: rotate(20deg); }
-#hhero { position: absolute; left: 54px; top: 50px; display: flex; align-items: flex-start; white-space: nowrap; }
-#hhero .n { font-family: var(--syne); font-weight: 800; letter-spacing: -.05em; line-height: .9; padding: 0 .02em .06em 0; }
-#hhero .u { font-family: var(--syne); font-weight: 800; line-height: 1; margin-left: .04em; }
-#hhero .txt { font-family: var(--syne); font-weight: 800; letter-spacing: -.02em; line-height: 1.04; padding-bottom: .05em; }
-#hrest { position: absolute; left: 56px; width: 692px; font: 600 40px var(--inter); color: #f1e8ff; line-height: 1.25; }
-#hchip { position: absolute; right: 50px; bottom: 50px; padding: 14px 22px; border-radius: 16px; font: 700 32px var(--mono); letter-spacing: .1em; transform-origin: 100% 100%; min-width: 250px; text-align: center;
-  background: var(--acid); color: var(--night); font-weight: 800; white-space: nowrap; }
-#hcode i, #hcode b { font-style: normal; font-weight: 800; color: rgba(7,8,15,.42); }
-#hchip .ok { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; opacity: 0;
-  background: var(--night); border: 2.5px solid var(--acid); color: var(--acid); font: 800 32px var(--mono); letter-spacing: .04em; }
-#hfloor { position: absolute; left: 170px; width: 700px; height: 120px; border-radius: 50%; background: radial-gradient(ellipse, rgba(139,0,255,.5), rgba(139,0,255,0) 70%); filter: blur(20px); }
-#ck { position: absolute; left: 140px; top: 470px; width: 760px; border-radius: 44px; transform-origin: 380px 220px; padding: 42px 46px 44px; display: none;
-  background: var(--ink);
-  box-shadow: 0 0 0 1.5px var(--ink-line) inset, 0 60px 120px rgba(0,0,0,.65), 0 30px 120px -30px rgba(139,0,255,.45); }
-#field { background: rgba(7,8,15,.75); }
-#ck .k { font: 700 22px var(--mono); letter-spacing: .26em; color: var(--grey); white-space: nowrap; overflow: hidden; }
-#ck .row { display: flex; align-items: center; justify-content: space-between; margin-top: 26px; }
-#field { flex: 1; height: 86px; border-radius: 18px; background: var(--night); border: 2px solid var(--line); position: relative; margin-right: 16px; }
-#field .ph { position: absolute; left: 26px; top: 25px; font: 500 27px var(--inter); color: #5c5f75; }
-#field .tx { position: absolute; left: 26px; top: 23px; font: 700 30px var(--mono); letter-spacing: .08em; color: var(--off); white-space: nowrap; }
-#apply { width: 196px; height: 86px; border-radius: 18px; background: var(--vio); display: flex; align-items: center; justify-content: center; font: 700 27px var(--inter); position: relative; overflow: hidden; }
-#apply .ok { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--acid); color: var(--night); font-size: 36px; font-weight: 800; opacity: 0; }
-#res { color: var(--acid); font: 700 30px var(--inter); overflow: hidden; }
-#resv { font-family: var(--syne); font-weight: 800; font-size: 46px; }
-.msg { position: absolute; left: 0; width: 1040px; text-align: center; font-family: var(--syne); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; opacity: 0; }
-/* accroche (décembre 2026) : la première seconde en typo géante, pour arrêter le pouce, puis la vidéo habituelle */
-#acc { position: absolute; inset: 0; display: none; background: var(--violet-depth); overflow: hidden; transform-origin: 520px 830px; }
-#acc .wmk { position: absolute; right: -260px; bottom: -120px; width: 900px; opacity: .22; transform: rotate(-14deg); }
+#orb1, #orb2, #vignette { display: none !important; }
+#papier { position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .33; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 600px; }
+.sc { position: absolute; inset: 0; display: none; overflow: hidden; }
+.sc.violet { background: var(--violet-depth); }
+.sc.acide { background: var(--acid); color: var(--night); }
+.sc.nuit { background: var(--night); }
+.c { position: absolute; left: 0; width: 1040px; text-align: center; white-space: nowrap; }
+.syne { font-family: var(--syne); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+.mono { font-family: var(--mono); font-weight: 800; letter-spacing: .2em; }
+.wmk { position: absolute; width: 900px; opacity: .14; transform: rotate(-14deg); pointer-events: none; }
+/* 1. accroche */
 #acck { position: absolute; left: 0; width: 1040px; text-align: center; font: 800 34px var(--mono); letter-spacing: .26em; color: #fff; white-space: nowrap; }
 #acck b { display: inline-block; background: var(--night); color: var(--acid); padding: 6px 14px; border-radius: 10px; letter-spacing: .12em; margin-left: 10px; }
 #accl { position: absolute; left: 0; width: 1040px; text-align: center; }
 #accl .w { display: block; width: max-content; margin: 0 auto; font-family: var(--syne); font-weight: 800; letter-spacing: -.045em; line-height: .98; color: #fff; white-space: nowrap; }
 #accl .w.hl { color: var(--night); margin-top: .06em; margin-bottom: .1em; }
+/* 2. l'offre */
+#o-head { position: absolute; left: 0; width: 1040px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+#o-head .br { font-family: var(--syne); font-weight: 800; letter-spacing: -.03em; color: var(--night); white-space: nowrap; }
+#o-head .tile { box-shadow: 0 10px 0 var(--night); border: 4px solid var(--night); }
+#o-gain { color: var(--night); }
+#o-rest { font: 700 46px var(--inter); color: var(--night); line-height: 1.2; white-space: normal; left: 140px; width: 760px; }
+#o-foot { font-size: 30px; color: var(--night); }
+/* 3. le code */
+#c-k { font-size: 32px; color: var(--acid); }
+#c-chip { position: absolute; left: 520px; background: var(--acid); color: var(--night); border-radius: 26px; padding: 26px 40px; white-space: nowrap;
+  font-family: var(--mono); font-weight: 800; letter-spacing: .06em; box-shadow: 0 16px 0 #5a00b5; }
+#c-caret { display: inline-block; width: .09em; height: .9em; background: var(--night); margin-left: .05em; vertical-align: -.08em; }
+#c-stamp { position: absolute; width: 340px; height: 340px; }
+#c-ok { font: 700 44px var(--inter); color: #fff; }
+#c-ok b { color: var(--acid); }
+/* 4. le paiement */
+#p1 { color: #fff; }
+#p2 { color: #fff; }
+#p2 .hl { color: var(--night); }
 </style>
 
 <div id="frame">
-  <div id="hook">
-    <div id="head"></div>
-    <div id="hfloor"></div>
-    <div id="hstage"><div id="hcard"><div class="wm" id="hwm"></div><div id="hshine"></div><div id="hhero"></div><div id="hrest"></div><div id="hchip"></div></div></div>
-  </div>
-  <div class="st" id="st2"><div class="n" id="st2n"></div><div class="t">Le code à copier</div></div>
-  <div class="st" id="st3"><div class="n">AU PAIEMENT</div><div class="t">Colle-le, c'est appliqué</div></div>
-  <div id="ck">
-    <div class="k" id="ckk"></div>
-    <div class="row"><div id="field"><div class="ph" id="fph">Code promo</div><div class="tx" id="ftx"></div></div><div id="apply">Appliquer<div class="ok" id="applyok">✓</div></div></div>
-    <div class="row" id="res"><span>✓ Code appliqué</span><span id="resv"></span></div>
-  </div>
-  <div class="msg" id="msg1">Tu paies moins.</div><div class="msg" id="msg2" style="color:var(--lilas)"></div>
-  <div id="fly"></div>
-  <div id="ripple"></div><div id="finger"></div>
+  <div class="sc acide" id="sc2"><div class="wmk" id="wm2" style="right:-300px;bottom:-160px"></div>
+    <div id="o-head"></div><div class="c syne" id="o-gain"></div><div class="c" id="o-rest"></div><div class="c mono" id="o-foot"></div></div>
+  <div class="sc nuit" id="sc3"><div class="wmk" id="wm3" style="left:-360px;top:-200px;opacity:.1"></div>
+    <div class="c mono" id="c-k"></div><div id="c-chip"><span id="c-code"></span><i id="c-caret"></i></div>
+    <div id="c-stamp"></div><div class="c" id="c-ok">✓ copié. <b>colle-le au paiement.</b></div></div>
+  <div class="sc violet" id="sc4"><div class="wmk" id="wm4" style="right:-320px;top:-140px"></div>
+    <div class="c syne" id="p1">tu paies moins.</div><div class="c syne" id="p2"></div></div>
   <div id="outro"></div>
-  <div id="acc"><div class="wmk" id="accwm"></div><div id="acck"></div><div id="accl"></div></div>
+  <div class="sc violet" id="acc"><div class="wmk" id="accwm" style="right:-260px;bottom:-120px;opacity:.22"></div><div id="acck"></div><div id="accl"></div></div>
+  <div id="papier"></div>
 </div>
 
 <script>
 window.DATA = /*DATA*/{
-  marque: "Delko", code: "SYLVAIN15", createur: "Sylvain Lyve", avantage: "-15 % sur l'entretien de votre voiture",
-  gainBig: "-15 %", gainText: "", logo: null, logoStyle: "pad", remise: 15
+  marque: "Oral-B", code: "AMIXEM15", createur: "Amixem", avantage: "-15 % de réduction sur l'ensemble du site",
+  gainBig: "-15 %", gainText: "", logo: null, logoStyle: "pad", remise: 15, gros: true,
+  accroche: { kicker: "CALENDRIER DE L'AVENT · CASE 1", lignes: ["fan", "d'Amixem ?", "voilà le code."], hl: 1 },
+  cta: "une marque à trouver ? écris-la en commentaire"
 }/*END*/;
 /*COMMUN_JS*/
 
 const D = window.DATA;
-const T = { hookOut: 1.35, cardIn: 1.6, st2: 1.75, reveal: 2.0, tap: 2.85, lift: 3.0, recede: 3.1, exit: 3.65, ckIn: 3.75, st3: 3.9,
-            dive: 4.25, land: 4.7, apply: 4.8, res: 4.9, msg: 5.05, ckOut: 5.95, flash: 6.05, outro: 6.3, end: 9.7 };
-// accroche : D.accroche = { kicker, lignes: [...], hl: index de la ligne surlignée } ; elle passe avant tout le reste
 const A = D.accroche && D.accroche.lignes && D.accroche.lignes.length ? 1.15 : 0;
-window.DUREE = T.end + A; window.OUTRO_T = T.outro + A; window.CLICKS = [T.tap + A, T.land + A];
-window.CUTS = (A ? [0] : []).concat([0, T.cardIn, T.ckIn, T.outro, T.end].map(x => x + A));
-const L = {};
-const S2 = 1.08, CY2 = 860, CHIP2 = 1.3;   // la carte redressée à l'écran 2 : échelle, centre, et le code agrandi
-const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+const N = D.code.length, TYPE = .055;
+const T = {};
+T.offre = A; T.code = T.offre + 1.8;
+T.type0 = T.code + .3; T.stamp = T.type0 + N * TYPE + .25; T.ok = T.stamp + .3;
+T.pay = Math.max(T.code + 2.0, T.ok + .75); T.outro = T.pay + 1.25; T.end = T.outro + 3.1;
+window.DUREE = T.end; window.OUTRO_T = T.outro;
+window.CUTS = [0, T.offre, T.code, T.pay, T.outro, T.end].filter((x, i, a) => i === 0 || x > a[i - 1]);
+window.CLICKS = [...Array(N).keys()].map(i => T.type0 + i * TYPE).concat([T.stamp]);
 
-// le code sur la carte : la 1re moitié visible, la 2de masquée, qui se dévoile lettre par lettre (en brouillant) à T.reveal
-function codeHTML(t) {
-  const c = D.code; let out = esc(c.slice(0, L.vis));
-  for (let k = 0; k < L.hidden; k++) {
-    const a = T.reveal + k * .05;
-    if (t >= a + .16) out += esc(c[L.vis + k]);
-    else if (t >= a) out += `<b>${GLYPHS[(Math.floor(t * 30) * 7 + k * 13) % GLYPHS.length]}</b>`;
-    else out += "<i>•</i>";
-  }
-  return out;
-}
+const pop = (el, t, at, k = 1.35) => { const p = prog(t, at, .22); el.style.opacity = clamp(p * 4); return 1 + (k - 1) * (1 - back(p)); };
 
-function balanced(el, text, maxw, max) {
-  // une ligne si elle tient assez grande, sinon deux lignes les plus égales possible ; « 270 € », « 50 % » jamais coupés
-  text = text.replace(/(\d)\s+([€%])/g, "$1\u00a0$2");
-  el.textContent = text; const one = fitSize(el, maxw, max);
-  const ws = text.split(" ");
-  if (one >= max * .72 || ws.length < 2) return [text];
-  let best = null;
-  for (let k = 1; k < ws.length; k++) {
-    const a = ws.slice(0, k).join(" "), b = ws.slice(k).join(" ");
-    el.textContent = a; const wa = textWidth(el); el.textContent = b; const wb = textWidth(el);
-    const m = Math.max(wa, wb);
-    if (!best || m < best[0]) best = [m, [a, b]];
-  }
-  return best[1];
-}
-
-// « -15 % sur la livraison » → { hero: "−15 %", rest: "sur la livraison" } ; sans chiffre en tête : { hero: "", rest: phrase }
-function gainParts() {
-  const src = (D.gainBig ? (D.avantage || D.gainBig) : (D.gainText || D.avantage || D.marque)).replace(/\s*\([^)]*\)/g, "").trim();
-  const m = src.match(/^([-−]?\s?\d+(?:[.,]\d+)?\s?%|[-−]\s?\d+(?:[.,]\d+)?\s?€|\d+(?:[.,]\d+)?\s?€)\s*(.*)$/i);
-  const nb = h => { h = h.replace(/\s+/g, ""); if (/%$/.test(h) && !/^[-−]/.test(h)) h = "−" + h;
-    return h.replace(/^-/, "−").replace(/([%€])$/, "\u202f$1"); };
-  const tidy = r => r.replace(/^(de\s+)?(réduction|remise|réduc)\s*/i, "").replace(/[ .]+$/, "");
-  if (m) return { hero: nb(m[1]), rest: tidy(m[2]) };
-  if (D.gainBig) return { hero: nb(D.gainBig), rest: src.length <= 60 ? tidy(src) : "" };
-  return { hero: "", rest: src };
-}
-
-function setup() {
-  // rappel de l'offre pendant la fin (couverture TikTok) : « BSP Auto −5 % », « Le code de ZACK »
-  const gain = (D.gainBig || "").replace(/^-/, "−");
-  const sub = [gain ? "" : D.gainText, D.createur ? `le code de ${D.createur}` : ""].filter(Boolean).join(" · ");
-  // couverture : un gros créateur en titre (c'est ce qui fait cliquer), sinon la marque et la remise
-  if (D.gros && D.createur) setCover("LE CODE DE", D.createur, gain ? `${D.marque} ${gain}` : [D.marque, D.gainText].filter(Boolean).join(" · "));
-  else setCover("CODE PROMO", gain ? `${D.marque} ${gain}` : D.marque, sub.charAt(0).toUpperCase() + sub.slice(1));
-  // en-tête : logo, « CODE DU JOUR », marque
-  $("hwm").innerHTML = ticketSVG("#4e00a0", "#7a10f0");
-  $("head").innerHTML = `${tileHTML(D.logo, D.marque, 112, D.logoStyle)}<div><div class="lab">CODE DU JOUR</div><div class="br" id="hbr">${esc(D.marque)}</div></div>`;
-  $("hbr").style.fontSize = Math.min(58, fitSize($("hbr"), 620, 58)) + "px";
-  $("head").style.left = (CX - $("head").offsetWidth / 2) + "px";
-  // la carte : l'avantage (« −15 % » en grand + « sur la livraison », ou la phrase en grand) et le code à moitié masqué
-  const g = gainParts(), PAD = 52, W = 692;
-  let y = PAD;
-  if (g.hero) {
-    const m = g.hero.match(/^(.*?)\s*([%€])$/) || [0, g.hero, ""];
-    $("hhero").innerHTML = `<span class="n grad">${esc(m[1])}</span>${m[2] ? `<span class="u grad"${m[2] === "€" ? ' style="font-family:var(--inter)"' : ""}>${m[2]}</span>` : ""}`;
-    const n = $("hhero").querySelector(".n"), u = $("hhero").querySelector(".u");
-    const size = (sz) => { n.style.fontSize = sz + "px"; if (u) { u.style.fontSize = sz * .46 + "px"; u.style.marginTop = sz * .1 + "px"; } return $("hhero").getBoundingClientRect().width; };
-    const hs = Math.min(250, 100 * 640 / size(100)); size(hs);
-    y += hs * .96;
-    if (g.rest) {
-      $("hrest").textContent = g.rest;
-      let rs = 40; $("hrest").style.fontSize = rs + "px";
-      while ($("hrest").offsetHeight > rs * 1.25 * 2 + 2 && rs > 28) { rs -= 2; $("hrest").style.fontSize = rs + "px"; }
-      y += 10; $("hrest").style.top = y + "px"; y += $("hrest").offsetHeight;
-    }
-  } else {
-    $("hhero").innerHTML = `<span class="txt grad"></span>`; const el = $("hhero").firstChild;
-    const ls = balanced(el, g.rest, W, 116);
-    const hs = Math.min(116, ...ls.map(x => { el.textContent = x; return fitSize(el, W, 116); }));
-    el.innerHTML = ls.map(esc).join("<br>"); el.style.fontSize = hs + "px";
-    y += ls.length * hs * 1.04;
-  }
-  L.vis = Math.min(D.code.length, Math.max(2, Math.ceil(D.code.length / 2))); L.hidden = D.code.length - L.vis;
-  $("hchip").innerHTML = `<span id="hcode">${codeHTML(0)}</span><div class="ok">✓ Copié !</div>`;
-  const cardH = Math.round(y + 62 + $("hchip").offsetHeight + 50);
-  $("hcard").style.height = cardH + "px"; $("hcard").style.transformOrigin = `400px ${cardH / 2}px`;
-  // en-tête + carte centrés ensemble dans la zone sûre
-  const HEAD = 112, GAP = 92, top = Math.round(300 + Math.max(0, (1060 - HEAD - GAP - cardH) / 2) - 20);
-  $("head").style.top = top + "px";
-  const ct = top + HEAD + GAP;
-  $("hcard").style.top = ct + "px"; $("hstage").style.perspectiveOrigin = `520px ${ct + cardH / 2}px`;
-  $("hfloor").style.top = (ct + cardH + 10) + "px";
-  L.dy2 = CY2 - (ct + cardH / 2);   // déplacement de la carte vers son centre de l'écran 2
-  // code, paiement
-  $("st2n").textContent = D.createur ? `PARTAGÉ PAR ${D.createur.toUpperCase()}` : `CODE ${D.marque.toUpperCase()}`;
-  ["st2", "st3"].forEach(id => { const t = $(id).querySelector(".t"); t.style.fontSize = fitSize(t, 790, 64) + "px"; const n = $(id).querySelector(".n"); n.style.fontSize = Math.min(26, fitSize(n, 790, 26)) + "px"; });
-  $("fly").textContent = D.code;
-  $("ckk").textContent = `TON PANIER · ${D.marque.toUpperCase()}`;
-  $("resv").textContent = D.remise ? `−${D.remise} %` : "";
-  if (D.createur) $("msg2").textContent = `Et tu soutiens ${D.createur}.`;
-  const ms = Math.min(fitSize($("msg1"), 790, 70), D.createur ? fitSize($("msg2"), 790, 70) : 70);
-  $("msg1").style.fontSize = $("msg2").style.fontSize = ms + "px";
-  L.ms = ms;
-  // fin : un appel aux commentaires à la place de « Gratuit · sans compte »
-  if (D.cta) { $("free").textContent = D.cta; $("free").style.color = "#ffffff"; $("free").style.fontSize = Math.min(38, fitSize($("free"), 900, 38)) + "px"; }
-  setupAccroche();
-}
-
-function measure() {
-  // le code sur la carte redressée (écran 2) : là où le doigt appuie et d'où il s'envole
-  $("hcard").style.transform = `translateY(${L.dy2}px) scale(${S2})`; $("hchip").style.transform = `scale(${CHIP2})`;
-  L.btn = $("hchip").getBoundingClientRect();
-  $("hcard").style.transform = $("hchip").style.transform = "none";
-  $("fly").style.display = "block"; L.flyW = $("fly").offsetWidth; L.flyH = $("fly").offsetHeight; $("fly").style.display = "none";
-  const ck = $("ck"); ck.style.display = "block"; ck.style.transform = "none";
-  const h = ck.offsetHeight;
-  // la carte du paiement et les deux phrases dessous, centrées ensemble dans la zone sûre
-  const group = h + 70 + (D.createur ? 2 : 1) * L.ms * 1.15;
-  const top = Math.round(460 + Math.max(0, (1330 - 460 - group) / 2));
-  ck.style.top = top + "px";
-  L.ckBottom = top + h;
-  const ft = $("ftx"); ft.textContent = D.code; L.ftx = ft.getBoundingClientRect(); ft.textContent = "";
-  ck.style.display = "none";
-  $("msg1").style.top = (L.ckBottom + 70) + "px";
-  $("msg2").style.top = (L.ckBottom + 70 + L.ms * 1.15) + "px";
+function stampSVG(col) {
+  return `<svg viewBox="0 0 200 200" style="width:100%;height:100%;overflow:visible"><defs><path id="sc" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
+  <filter id="sr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
+  <g filter="url(#sr)"><circle cx="100" cy="100" r="97" fill="none" stroke="${col}" stroke-width="4"/><circle cx="100" cy="100" r="63" fill="none" stroke="${col}" stroke-width="2.4"/>
+  <text font-family="Mono, monospace" font-weight="800" font-size="14.5" fill="${col}" textLength="496" lengthAdjust="spacing"><textPath href="#sc">CODE VÉRIFIÉ ✦ BACKED.FR ✦ CODE VÉRIFIÉ ✦ BACKED.FR ✦</textPath></text>
+  <text x="100" y="114" text-anchor="middle" font-family="Syne, sans-serif" font-weight="800" font-size="46" fill="${col}">✓</text></g></svg>`;
 }
 
 function setupAccroche() {
@@ -216,117 +99,117 @@ function setupAccroche() {
   const k = (acc.kicker || "").split("·").map(x => x.trim());
   $("acck").innerHTML = k.length > 1 ? `${esc(k[0])}<b>${esc(k.slice(1).join(" · "))}</b>` : esc(k[0]);
   $("accl").innerHTML = acc.lignes.map((l, i) => `<div class="w${i === acc.hl ? " hl" : ""}">${esc(l)}</div>`).join("");
-  $("acc").style.display = "block";
-  // chaque ligne calée sur la zone sûre (800 px, 760 pour la ligne surlignée), au plus 190 px : les mots courts deviennent énormes
-  const ws = [...$("accl").children];
-  ws.forEach((w, i) => { w.style.fontSize = Math.min(i === acc.hl ? 200 : 230, fitSize(w, i === acc.hl ? 760 : 800, 230)) + "px"; });
+  show($("acc"), true);
+  [...$("accl").children].forEach((w, i) => { w.style.fontSize = Math.min(i === acc.hl ? 200 : 230, fitSize(w, i === acc.hl ? 760 : 800, 230)) + "px"; });
   const h = $("accl").offsetHeight, top = Math.round(860 - h / 2);
   $("accl").style.top = top + "px"; $("acck").style.top = (top - 104) + "px";
-  $("acc").style.display = "none";
+  show($("acc"), false);
 }
+
+function setup() {
+  // couverture de secours pendant la fin (TikTok choisit parfois une image de la fin)
+  const gain = (D.gainBig || "").replace(/^-/, "−");
+  if (D.createur) setCover("LE CODE " + (de(D.createur).startsWith("d'") ? "D'" : "DE"), D.createur, gain ? `${D.marque} ${gain}` : D.marque);
+  else setCover("CODE PROMO", gain ? `${D.marque} ${gain}` : D.marque, "");
+  $("wm2").innerHTML = ticketSVG("#a8e000", "#c8ff3d"); $("wm3").innerHTML = ticketSVG("#1a1c2e", "#07080f"); $("wm4").innerHTML = ticketSVG("#5a00b5", "#9b2bff");
+  // 2. l'offre
+  show($("sc2"), true);
+  $("o-head").innerHTML = `${tileHTML(D.logo, D.marque, 120, D.logoStyle)}<div class="br" id="o-br">${esc(D.marque)}</div>`;
+  $("o-br").style.fontSize = Math.min(72, fitSize($("o-br"), 600, 72)) + "px";
+  const big = gain || (D.gainText || D.marque);
+  $("o-gain").textContent = big;
+  let gs = Math.min(gain ? 400 : 190, fitSize($("o-gain"), 800, gain ? 400 : 190));
+  if (!gain && gs < 110) { $("o-gain").style.whiteSpace = "normal"; $("o-gain").style.left = "120px"; $("o-gain").style.width = "800px"; gs = 110; }
+  $("o-gain").style.fontSize = gs + "px";
+  const rest = gain ? (D.avantage || "").replace(/^[-−]?\s?\d+(?:[.,]\d+)?\s?%\s*(de\s+)?(réduction|remise)?\s*/i, "").replace(/\s*\([^)]*\)/g, "").trim() : "";
+  $("o-rest").textContent = rest ? rest.charAt(0).toLowerCase() + rest.slice(1) : "";
+  $("o-foot").textContent = D.createur ? `LE CODE ${de(D.createur).toUpperCase()} ↓` : `LE CODE ${D.marque.toUpperCase()} ↓`;
+  $("o-foot").style.fontSize = Math.min(30, fitSize($("o-foot"), 800, 30)) + "px";
+  const gh = $("o-gain").offsetHeight, rh = rest ? $("o-rest").offsetHeight : 0;
+  const block = 120 + 70 + gh + (rest ? 40 + rh : 0) + 70 + 40, top = Math.round(840 - block / 2);
+  $("o-head").style.top = top + "px";
+  $("o-gain").style.top = (top + 190) + "px";
+  $("o-rest").style.top = (top + 190 + gh + 40) + "px";
+  $("o-foot").style.top = (top + block - 40) + "px";
+  show($("sc2"), false);
+  // 3. le code
+  show($("sc3"), true);
+  $("c-k").textContent = D.createur ? `LE CODE ${de(D.createur).toUpperCase()}` : `LE CODE ${D.marque.toUpperCase()}`;
+  $("c-k").style.fontSize = Math.min(34, fitSize($("c-k"), 800, 34)) + "px";
+  $("c-code").textContent = D.code;
+  const cs = Math.min(150, fitSize($("c-code"), 680, 150));
+  $("c-chip").style.fontSize = cs + "px";
+  const chipH = $("c-chip").offsetHeight, chipW = $("c-chip").offsetWidth;
+  $("c-chip").style.left = (520 - chipW / 2) + "px"; $("c-chip").style.top = (820 - chipH / 2) + "px";
+  $("c-k").style.top = (820 - chipH / 2 - 110) + "px";
+  $("c-ok").style.top = (820 + chipH / 2 + 80) + "px";
+  $("c-stamp").innerHTML = stampSVG("#cc77ff");
+  $("c-stamp").style.left = (520 + chipW / 2 - 210) + "px"; $("c-stamp").style.top = (820 + chipH / 2 - 120) + "px";
+  L.chipW = chipW;
+  show($("sc3"), false);
+  // 4. le paiement
+  show($("sc4"), true);
+  $("p1").style.fontSize = Math.min(150, fitSize($("p1"), 800, 150)) + "px";
+  if (D.createur) $("p2").innerHTML = `et tu soutiens<br><span class="hl">${esc(D.createur)}.</span>`;
+  else $("p2").innerHTML = `et c'est <span class="hl">vérifié.</span>`;
+  $("p2").style.fontSize = "100px";
+  const p2w = Math.max(...[...$("p2").getClientRects()].map(r => r.width));
+  $("p2").style.fontSize = Math.min(120, 100 * 800 / p2w) + "px";
+  const h1 = $("p1").offsetHeight, h2 = $("p2").offsetHeight;
+  $("p1").style.top = Math.round(830 - (h1 + 40 + h2) / 2) + "px"; $("p2").style.top = Math.round(830 - (h1 + 40 + h2) / 2 + h1 + 40) + "px";
+  show($("sc4"), false);
+  // fin : appel aux commentaires à la place de « Gratuit · sans compte »
+  if (D.cta) { $("free").textContent = D.cta; $("free").style.color = "#ffffff"; $("free").style.fontSize = Math.min(38, fitSize($("free"), 900, 38)) + "px"; }
+  setupAccroche();
+}
+const L = {};
 
 function render(t) {
-  renderMain(t - A);
-  if (!A) return;
-  // l'accroche : les lignes claquent l'une après l'autre (lisible dès la 2e image), puis elle s'ouvre sur la vidéo
-  const on = t < A;
-  show($("acc"), on);
-  if (!on) return;
-  const out = eio(prog(t, A - .22, .22));
-  $("acc").style.opacity = 1 - out; $("acc").style.transform = `scale(${1 + .1 * out})`;
-  [...$("accl").children].forEach((w, i) => {
-    const p = prog(t, i * .045, .12);   // tout est lisible avant 0,2 s
-    w.style.opacity = clamp(.4 + p * 2); w.style.transform = `scale(${1.16 - .16 * back(p)})${i === D.accroche.hl ? " rotate(-2deg)" : ""}`;
+  renderBackground(t, .95);
+  // plans : un seul visible à la fois (coupes franches), le suivant monte depuis le bas en 0,16 s
+  const sc = [["acc", 0, T.offre], ["sc2", T.offre, T.code], ["sc3", T.code, T.pay], ["sc4", T.pay, T.outro]];
+  sc.forEach(([id, a, b]) => {
+    const on = id === "acc" ? A > 0 && t < b : t >= a && t < b;
+    show($(id), on);
+    if (on && id !== "acc") { const w = eo(prog(t, a, .16)); $(id).style.clipPath = w < 1 ? `inset(${(1 - w) * 100}% 0 0 0)` : "none"; }
   });
-  $("acck").style.opacity = 1;
-}
-
-function renderMain(t) {
-  renderBackground(t, t > T.outro ? .95 : .6);
-
-  // ---------- la carte : elle flotte en 3D (accroche, lisible dès la 1re image), puis se redresse au centre,
-  // le code se dévoile et il est copié (écran 2), puis elle recule et tombe
-  const cardOn = t < T.exit + .7;
-  show($("hook"), cardOn);
-  if (cardOn) {
-    const q = eio(prog(t, T.hookOut, .4)), s0 = eo(prog(t, -.25, .5));
-    $("head").style.opacity = (.75 + .25 * s0) * (1 - q);
-    $("head").style.transform = `translateY(${(1 - s0) * 16 - q * 120}px)`; blur($("head"), q * 10);
-    const f = eo(prog(t, -.25, 1.7)), p = eio(prog(t, T.hookOut, .75));
-    const rec = eio(prog(t, T.recede, .6)), ex = Math.pow(prog(t, T.exit, .6), 3);
-    const ry = lerp(-16 + 12 * f + Math.sin(t * 1.3) * 1.2, 0, p), rx = lerp(12 - 7 * f, 0, p), rz = lerp(-2.5 + 2 * f, 0, p) - ex * 6;
-    const ty = lerp(Math.sin(t * 1.8) * 6, L.dy2, p) + rec * 90 + ex * 1200, sc = lerp(1, S2, p) * (1 - rec * .12);
-    $("hcard").style.transform = `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${sc})`;
-    $("hcard").style.opacity = 1 - eio(prog(t, T.exit + .2, .4));
-    $("hcard").style.filter = rec > .01 ? `blur(${rec * 6}px) brightness(${1 - rec * .5})` : "none";
-    // un reflet traverse la carte à l'accroche, puis de nouveau quand le code se dévoile
-    const first = t < T.hookOut + .3;
-    $("hshine").style.left = (-300 + 1450 * (first ? eio(prog(t, .1, 1.15)) : eio(prog(t, T.reveal - .15, .9)))) + "px";
-    $("hhero").querySelectorAll(".grad").forEach(el => first ? sweep(el, t, .25, 1.0) : sweep(el, t, T.reveal, .9));
-    $("hfloor").style.transform = `translateY(${lerp(0, L.dy2, p) + rec * 90}px)`;
-    $("hfloor").style.opacity = (.85 + .15 * Math.sin(t * 2)) * (1 - rec);
-    // le code se dévoile, s'illumine, puis « ✓ Copié ! »
-    $("hcode").innerHTML = codeHTML(t);
-    const done = T.reveal + L.hidden * .05 + .16, gl = Math.sin(Math.PI * prog(t, done - .05, .5));
-    $("hchip").style.transform = `rotate(-1.5deg) scale(${lerp(1, CHIP2, p) * (1 + .07 * gl)})`;
-    $("hchip").style.boxShadow = t > T.reveal ? `0 0 ${30 + 40 * gl}px rgba(200,255,61,${.3 + .3 * gl}), 0 0 0 ${6 * gl}px rgba(200,255,61,.25)` : "0 14px 30px rgba(0,0,0,.35)";
-    const ok = $("hchip").querySelector(".ok"), cp = eo(prog(t, T.tap, .25));
-    ok.style.opacity = t >= T.tap ? cp : 0;
-    ok.style.transform = `scale(${t >= T.tap ? .9 + .1 * back(cp) : 1})`;
+  // 1. accroche
+  if (A && t < T.offre) {
+    [...$("accl").children].forEach((w, i) => {
+      const p = prog(t, i * .045, .12);
+      w.style.opacity = clamp(.4 + p * 2); w.style.transform = `scale(${1.16 - .16 * back(p)})${i === D.accroche.hl ? " rotate(-2deg)" : ""}`;
+    });
   }
-
-  // ---------- titres d'étape
-  renderStep($("st2"), t, T.st2, T.st3 - .15);
-  renderStep($("st3"), t, T.st3 + .1, T.ckOut + .1);
-
-  renderFinger(t, [[T.tap, L.btn]]);
-
-  // ---------- le code s'envole, puis plonge dans le champ du paiement
-  const flyOn = t > T.lift - .02 && t < T.land + .3;
-  show($("fly"), flyOn);
-  if (flyOn) {
-    const b = L.btn, S1 = 2.4, p1 = eio(prog(t, T.lift, .7));
-    let x = lerp(b.left, CX - L.flyW * S1 / 2, p1);
-    let y = lerp(b.top, 560 - L.flyH * S1 / 2, p1) - Math.sin(p1 * Math.PI) * 70;
-    let s = lerp(b.width / L.flyW, S1, p1), rot = lerp(0, -3, p1);
-    if (t > T.lift + .7) { y += Math.sin((t - T.lift - .7) * 3.2) * 10; rot = -3 + Math.sin((t - T.lift - .7) * 2.4) * 1.2; }
-    const p2 = eio(prog(t, T.dive, T.land - T.dive));
-    if (p2 > 0) {
-      const S2 = L.ftx.height / (L.flyH * .5);
-      x = lerp(x, L.ftx.left - 18 * S2, p2); y = lerp(y, L.ftx.top + L.ftx.height / 2 - L.flyH * S2 / 2, p2);
-      s = lerp(s, S2, p2); rot = lerp(rot, 0, p2);
-    }
-    $("fly").style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${s})`;
-    $("fly").style.opacity = 1 - prog(t, T.land, .2);
+  // 2. l'offre : la marque, puis la remise qui claque, puis le détail
+  if (t >= T.offre && t < T.code) {
+    const l = t - T.offre;
+    $("o-head").style.transform = `scale(${pop($("o-head"), l, .02, 1.25)})`;
+    const g = pop($("o-gain"), l, .12, 1.6), sh = Math.sin(Math.PI * clamp((l - .12) / .3)) * (l < .42 ? 1 : 0);
+    $("o-gain").style.transform = `scale(${g}) rotate(${-2 * sh}deg)`;
+    $("o-rest").style.transform = `scale(${pop($("o-rest"), l, .38, 1.15)})`;
+    $("o-foot").style.transform = `scale(${pop($("o-foot"), l, .55, 1.15)})`;
   }
-
-  // ---------- paiement
-  const ckOn = t > T.ckIn && t < T.flash + .3;
-  show($("ck"), ckOn);
-  if (ckOn) {
-    const pin = spring(prog(t, T.ckIn, 1.0)), py = eo5(prog(t, T.ckIn, .85)), pout = eio(prog(t, T.ckOut, .4));
-    $("ck").style.transform = `perspective(2000px) translateY(${(1 - py) * 900 - pout * 120}px) rotateX(${(1 - pin) * 26}deg) scale(${(.92 + .08 * pin) * (1 - pout * .08)})`;
-    $("ck").style.opacity = clamp(py * 1.6) * (1 - pout);
-    blur($("ck"), pout * 10);
-    const landed = t >= T.land;
-    $("fph").style.display = landed || t > T.dive + .3 ? "none" : "";
-    $("ftx").textContent = landed ? D.code : "";
-    $("field").style.borderColor = landed ? "var(--acid)" : (t > T.dive ? "var(--vio)" : "var(--ink-line)");
-    $("field").style.boxShadow = t > T.dive ? `0 0 0 5px ${landed ? "rgba(200,255,61,.2)" : "rgba(139,0,255,.22)"}` : "none";
-    $("field").style.transform = landed ? `scale(${1 + .04 * Math.sin(prog(t, T.land, .3) * Math.PI)})` : "none";
-    const ok = eo(prog(t, T.apply, .25));
-    $("applyok").style.opacity = ok; $("applyok").style.transform = `scale(${.6 + .4 * back(ok)})`;
-    const r = expo(prog(t, T.res, .45));
-    $("res").style.opacity = r; $("res").style.transform = `translateY(${(1 - r) * 20}px)`;
+  // 3. le code se tape, le tampon tombe
+  if (t >= T.code && t < T.pay) {
+    const l = t - T.code;
+    $("c-k").style.transform = `scale(${pop($("c-k"), l, .02, 1.2)})`;
+    $("c-chip").style.transform = `scale(${pop($("c-chip"), l, .06, 1.3)}) rotate(-2deg)`;
+    const n = Math.max(0, Math.min(N, Math.floor((t - T.type0) / TYPE) + 1));
+    $("c-code").textContent = t < T.type0 ? "" : D.code.slice(0, n);
+    $("c-caret").style.opacity = n < N || Math.floor(t * 3.2) % 2 === 0 ? 1 : 0;
+    const s = prog(t, T.stamp, .16);
+    $("c-stamp").style.opacity = t >= T.stamp ? 1 : 0;
+    $("c-stamp").style.transform = `scale(${1.9 - .9 * eo(s)}) rotate(${-26 + 12 * eo(s)}deg)`;
+    const shake = t >= T.stamp && t < T.stamp + .18 ? Math.sin((t - T.stamp) * 90) * 10 * (1 - (t - T.stamp) / .18) : 0;
+    $("sc3").style.transform = `translate(${shake}px, ${shake * .6}px)`;
+    $("c-ok").style.transform = `scale(${pop($("c-ok"), t, T.ok, 1.2)})`;
   }
-  [["msg1", T.msg], ["msg2", T.msg + .15]].forEach(([id, at]) => {
-    const p = expo(prog(t, at, .55)), q = eio(prog(t, T.ckOut, .4));
-    $(id).style.opacity = t > T.flash + .3 ? 0 : p * (1 - q);
-    $(id).style.transform = `translateY(${(1 - p) * 40 - q * 60}px)`;
-    blur($(id), (1 - p) * 10 + q * 10);
-  });
-
-  renderFlash(t, T.flash);
+  // 4. le paiement
+  if (t >= T.pay && t < T.outro) {
+    const l = t - T.pay;
+    $("p1").style.transform = `scale(${pop($("p1"), l, .03, 1.4)})`;
+    $("p2").style.transform = `scale(${pop($("p2"), l, .28, 1.3)})`;
+  }
   renderOutro(t, T.outro);
 }
 

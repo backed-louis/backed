@@ -62,30 +62,37 @@ Les textes s'affichent aussi directement dans le résumé du run.
 Pour lancer à la main : **Actions → Vidéos de la semaine → Run workflow**
 (champ optionnel : date du premier jour).
 
-## Décembre 2026 : accroche, calendrier de l'avent, à gratter, gonflé
+## Décembre 2026 : tout en vidéo, DA « grille »
 
 Constat fin novembre : les vidéos plafonnaient autour de 200 vues sur TikTok et n'étaient regardées qu'une seconde en
-moyenne. Depuis le 1er décembre :
+moyenne. Depuis le 30 novembre, tout sort en vidéo 9:16, dans la DA « grille » : aplats violet / acide / nuit, grain
+papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le calendrier (ni tampon, ni ticket).
 
-- **Accroche** : chaque « Code du jour » s'ouvre sur 1,15 s de typo géante (violet, surligneur acide) avant la vidéo
-  habituelle (10,9 s au total). Quatre modèles tournent d'un jour à l'autre, pour voir lequel retient le mieux :
-  « fan d'Amixem ? voilà le code. », « tu paies encore plein pot chez X ? », « ne commande pas chez X sans ce code. »,
-  « le code d'Amixem chez X. ». Le modèle du jour est noté dans `publications.md` (ligne « Accroche »).
-- **Calendrier de l'avent** (1er au 24 décembre) : le code du jour est la case du jour (« CASE 3 » en haut de
-  l'accroche, « 🎁 Case n°3 » dans les légendes). Le 1er, un post de lancement « 24 jours. 24 codes. » sur la boîte
-  cadeau 3D (`00c-…-calendrier`).
-- **À gratter** : story Instagram de midi, le ticket à gratter 3D du jour (créateur, marque, remise ; le code reste
-  caché) : `NNg-…-gratte-<marque>-story.png`. Le code tombe à 19h avec la vidéo et la story à lien.
-- **Gonflé** : la plus grosse remise de la semaine (15 % et plus) en chiffre gonflé 3D, « le prix dégonfle. »
-  (`NNc-…-gonfle-<marque>`). Les chiffres rendus sont dans `scripts/motion/fonds/gonfle-<n>-4x5.jpg` et `-9x16.jpg`
-  (10, 15, 20, 25, 30, 40, 50) ; un autre chiffre est sauté.
-- **Commentaires** : la fin de chaque vidéo et chaque légende demandent une marque en commentaire ; un post
-  « ÉCRIS UNE MARQUE. » sort le 2e jour (`02c-…-ecris-une-marque`). On répond aux demandes avec un lot spécial.
+- **Code du jour** (`code_du_jour.html`, ~9 s) : cinq plans en coupe franche, chacun monte du bas en 0,16 s :
+  accroche (violet), l'offre (acide, la remise en géant), le code (nuit : le code se tape, le tampon « CODE VÉRIFIÉ »
+  claque), « tu paies moins. et tu soutiens <créateur>. » (violet), la fin Backed. Quatre accroches tournent d'un jour à
+  l'autre : « fan d'Amixem ? voilà le code. », « tu paies encore plein pot chez X ? », « ne commande pas chez X sans ce
+  code. », « le code d'Amixem chez X. » (ligne « Accroche » de `publications.md`).
+- **Vidéos spéciales** (`special.html` + `special.py`) : Reel Instagram à 10h, TikTok à 12h. L'image 0 est la
+  première scène complète (couverture TikTok).
+  - **Calendrier de l'avent** le 1er (`00c-…-calendrier.mp4`) : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille
+    des 24 cases, « case n°1 : ce soir, 19h. ». Du 1er au 24, le code du jour est la case du jour.
+  - **Écris une marque** (`NNc-…-ecris-une-marque.mp4`) le lendemain du lancement (sinon le 2e jour du lot) : typo
+    géante sur acide, puis des bulles de commentaires avec les vrais codes déjà sortis. On répond aux demandes avec un
+    lot spécial.
+  - **Gonflé** (`NNc-…-gonfle-<marque>.mp4`) : la plus grosse remise de la semaine (15 % et plus, hors 1er et jour des
+    commentaires). Le chiffre 3D détouré (`fonds/gonfle-<n>-alpha.webp` : 10, 15, 20, 25, 30, 40, 50) gonfle, puis
+    « le prix dégonfle. » et il s'écrase ; la marque et le code.
+- **À gratter** (`NNg-…-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo de midi, sans lien : la pièce gratte le
+  ticket 3D (on ne voit que des « ? »), créateur, marque et remise ; « le code tombe à 19h ↓ ».
+- **Cyber Monday** et autres typos d'un jour : `python3 scripts/motion/special.py typo --mots CYBER MON DAY. …`.
 - **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
   le code.
+- **Lot spécial daté** : `--marques "Oral-B:AMIXEM15@2026-12-01,…"` impose le jour de chaque code (plusieurs le même
+  jour possibles).
 
 Les rendus 3D (boîte cadeau, ticket à gratter, chiffres gonflés) viennent du studio three.js de la planche de branding ;
-ils sont stockés en JPEG dans `scripts/motion/fonds/` et les textes sont posés par `posts.py` (Chromium).
+ils sont stockés dans `scripts/motion/fonds/`.
 
 ## Programmation Buffer
 
