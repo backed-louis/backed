@@ -2,6 +2,10 @@
 image est calculée par window.render(t) et filmée dans Chromium (Playwright), un fichier par plan joint sans
 réencodage, puis la musique Backed (musique.py).
 
+Fond animé en 3D : si DATA contient fondVideo = {"fichier": "<nom dans fonds/>"}, la page déclare
+window.FOND_T(t) (temps dans la vidéo de fond, ou null) ; pour ces images, la page est filmée sur fond transparent
+et posée sur l'image de la vidéo 3D (grain papier compris).
+
 Utilisé par generate_week.py :
   with Moteur() as m:
       m.video("code_du_jour.html", offer_data(o), "out/01.mp4", variante=0)
@@ -132,6 +136,42 @@ class Moteur:
             self._loaded = key
         return self.meta
 
+    def _fond(self, data):
+        """Images de la vidéo de fond (PIL, avec grain), extraites une fois par vidéo."""
+        fv = (data or {}).get("fondVideo")
+        if not fv:
+            return None
+        if getattr(self, "_fond_nom", None) != fv["fichier"]:
+            from PIL import Image
+            import numpy as np
+            with tempfile.TemporaryDirectory() as d:
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(HERE, "fonds", fv["fichier"]),
+                                "-vf", "scale=1080:1920", "-q:v", "2", os.path.join(d, "%04d.jpg")], check=True)
+                rng = np.random.default_rng(7)
+                imgs = []
+                for f in sorted(os.listdir(d)):
+                    a = np.asarray(Image.open(os.path.join(d, f)).convert("RGB"), dtype=np.float32)
+                    a *= rng.normal(1.0, 0.1, (1920, 1080, 1)).clip(0.75, 1.0)   # grain papier, comme couverture.py
+                    imgs.append(Image.fromarray(a.clip(0, 255).astype("uint8")).convert("RGBA"))
+            self._fond_nom, self._fond_imgs = fv["fichier"], imgs
+        return self._fond_imgs
+
+    def _image(self, t, fond, fmt="jpeg"):
+        """Image de la page au temps t (octets JPEG, ou PIL si fmt == "pil"), posée sur le fond 3D s'il y en a un."""
+        from PIL import Image
+        self.page.evaluate(f"render({t})")
+        bt = self.page.evaluate(f"window.FOND_T ? window.FOND_T({t}) : null") if fond else None
+        if bt is None:
+            png = self.page.screenshot(type="png" if fmt == "pil" else "jpeg", **({} if fmt == "pil" else {"quality": 92}))
+            return Image.open(io.BytesIO(png)).convert("RGB") if fmt == "pil" else png
+        bg = fond[max(0, min(len(fond) - 1, round(bt * FPS)))].copy()
+        bg.alpha_composite(Image.open(io.BytesIO(self.page.screenshot(type="png", omit_background=True))).convert("RGBA"))
+        if fmt == "pil":
+            return bg.convert("RGB")
+        buf = io.BytesIO()
+        bg.convert("RGB").save(buf, "JPEG", quality=92)
+        return buf.getvalue()
+
     def images(self, template, data, times=None):
         """Quelques images de la vidéo (PIL), par défaut une par plan."""
         from PIL import Image
@@ -140,16 +180,14 @@ class Moteur:
         if times is None:
             times = [a + .72 * (b - a) for a, b in zip(cuts[:-1], cuts[1:])]
             times[-1] = cuts[-1] - .1
-        out = []
-        for t in times:
-            self.page.evaluate(f"render({t})")
-            out.append(Image.open(io.BytesIO(self.page.screenshot(type="png"))).convert("RGB"))
-        return out
+        fond = self._fond(data)
+        return [self._image(t, fond, "pil") for t in times]
 
     def video(self, template, data, path, variante=0):
         """Rend la vidéo dans `path` (mp4 H.264, 30 i/s, son AAC) ; renvoie sa durée."""
         meta = self.charger(template, data)
         cuts, dur = meta["cuts"], meta["d"]
+        fond = self._fond(data)
         with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path)) or ".") as tmp:
             parts = []
             for k in range(len(cuts) - 1):
@@ -158,8 +196,7 @@ class Moteur:
                                        "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "19",
                                        "-pix_fmt", "yuv420p", "-r", str(FPS), part], stdin=subprocess.PIPE)
                 for i in range(round(cuts[k] * FPS), round(cuts[k + 1] * FPS)):
-                    self.page.evaluate(f"render({i / FPS})")
-                    ff.stdin.write(self.page.screenshot(type="jpeg", quality=92))
+                    ff.stdin.write(self._image(i / FPS, fond))
                 ff.stdin.close()
                 if ff.wait() != 0:
                     raise RuntimeError(f"ffmpeg a échoué ({path}, plan {k})")
