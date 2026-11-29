@@ -342,7 +342,7 @@ def texts_offer(o, day):
     if not gain_txt and clair and not clair.endswith("…"):
         gain_txt = clair
     head = f"Code promo {o['brand']} {mois_fr(day)}" + (f" : {gain_txt}" if gain_txt else "")
-    via = f"Le code de {o['creator']}." if o["creator"] else ""
+    via = f"Le code {de(o['creator'])}." if o["creator"] else ""
     avent = f"🎁 Case n°{c} du calendrier de l'avent Backed : un code de créateur par jour jusqu'au 24 décembre.\n" if c else ""
     fin_tag = " #calendrierdelavent" if c else " #bonplan"
     tags = f"#codepromo #codepromo{tag(o['brand'])[1:]} {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + fin_tag
@@ -417,7 +417,7 @@ def texts_calendrier():
 
 def texts_gonfle(o, day):
     c = case_avent(day)
-    via = f", le code de {o['creator']}" if o["creator"] else ""
+    via = f", le code {de(o['creator'])}" if o["creator"] else ""
     detail = render.first_clause(o.get("benefit") or "", 80).rstrip(" .")
     avent = f"🎁 Case n°{c} du calendrier de l'avent Backed.\n" if c else ""
     base = f"Le prix dégonfle 🎈 Code promo {o['brand']} {mois_fr(day)} : -{o['pct']} % avec le code {o['code']}{via}."
