@@ -41,6 +41,14 @@
 #res { color: var(--acid); font: 700 30px var(--inter); overflow: hidden; }
 #resv { font-family: var(--syne); font-weight: 800; font-size: 46px; }
 .msg { position: absolute; left: 0; width: 1040px; text-align: center; font-family: var(--syne); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; opacity: 0; }
+/* accroche (décembre 2026) : la première seconde en typo géante, pour arrêter le pouce, puis la vidéo habituelle */
+#acc { position: absolute; inset: 0; display: none; background: var(--violet-depth); overflow: hidden; transform-origin: 520px 830px; }
+#acc .wmk { position: absolute; right: -260px; bottom: -120px; width: 900px; opacity: .22; transform: rotate(-14deg); }
+#acck { position: absolute; left: 0; width: 1040px; text-align: center; font: 800 34px var(--mono); letter-spacing: .26em; color: #fff; white-space: nowrap; }
+#acck b { display: inline-block; background: var(--night); color: var(--acid); padding: 6px 14px; border-radius: 10px; letter-spacing: .12em; margin-left: 10px; }
+#accl { position: absolute; left: 0; width: 1040px; text-align: center; }
+#accl .w { display: block; width: max-content; margin: 0 auto; font-family: var(--syne); font-weight: 800; letter-spacing: -.045em; line-height: .98; color: #fff; white-space: nowrap; }
+#accl .w.hl { color: var(--night); margin-top: .06em; margin-bottom: .1em; }
 </style>
 
 <div id="frame">
@@ -60,6 +68,7 @@
   <div id="fly"></div>
   <div id="ripple"></div><div id="finger"></div>
   <div id="outro"></div>
+  <div id="acc"><div class="wmk" id="accwm"></div><div id="acck"></div><div id="accl"></div></div>
 </div>
 
 <script>
@@ -72,7 +81,10 @@ window.DATA = /*DATA*/{
 const D = window.DATA;
 const T = { hookOut: 1.35, cardIn: 1.6, st2: 1.75, reveal: 2.0, tap: 2.85, lift: 3.0, recede: 3.1, exit: 3.65, ckIn: 3.75, st3: 3.9,
             dive: 4.25, land: 4.7, apply: 4.8, res: 4.9, msg: 5.05, ckOut: 5.95, flash: 6.05, outro: 6.3, end: 9.7 };
-window.DUREE = T.end; window.CUTS = [0, T.cardIn, T.ckIn, T.outro, T.end]; window.OUTRO_T = T.outro; window.CLICKS = [T.tap, T.land];
+// accroche : D.accroche = { kicker, lignes: [...], hl: index de la ligne surlignée } ; elle passe avant tout le reste
+const A = D.accroche && D.accroche.lignes && D.accroche.lignes.length ? 1.15 : 0;
+window.DUREE = T.end + A; window.OUTRO_T = T.outro + A; window.CLICKS = [T.tap + A, T.land + A];
+window.CUTS = (A ? [0] : []).concat([0, T.cardIn, T.ckIn, T.outro, T.end].map(x => x + A));
 const L = {};
 const S2 = 1.08, CY2 = 860, CHIP2 = 1.3;   // la carte redressée à l'écran 2 : échelle, centre, et le code agrandi
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
@@ -173,6 +185,9 @@ function setup() {
   const ms = Math.min(fitSize($("msg1"), 790, 70), D.createur ? fitSize($("msg2"), 790, 70) : 70);
   $("msg1").style.fontSize = $("msg2").style.fontSize = ms + "px";
   L.ms = ms;
+  // fin : un appel aux commentaires à la place de « Gratuit · sans compte »
+  if (D.cta) { $("free").textContent = D.cta; $("free").style.color = "#ffffff"; $("free").style.fontSize = Math.min(38, fitSize($("free"), 900, 38)) + "px"; }
+  setupAccroche();
 }
 
 function measure() {
@@ -194,7 +209,39 @@ function measure() {
   $("msg2").style.top = (L.ckBottom + 70 + L.ms * 1.15) + "px";
 }
 
+function setupAccroche() {
+  if (!A) return;
+  const acc = D.accroche;
+  $("accwm").innerHTML = ticketSVG("#5a00b5", "#9b2bff");
+  const k = (acc.kicker || "").split("·").map(x => x.trim());
+  $("acck").innerHTML = k.length > 1 ? `${esc(k[0])}<b>${esc(k.slice(1).join(" · "))}</b>` : esc(k[0]);
+  $("accl").innerHTML = acc.lignes.map((l, i) => `<div class="w${i === acc.hl ? " hl" : ""}">${esc(l)}</div>`).join("");
+  $("acc").style.display = "block";
+  // chaque ligne calée sur la zone sûre (800 px, 760 pour la ligne surlignée), au plus 190 px : les mots courts deviennent énormes
+  const ws = [...$("accl").children];
+  ws.forEach((w, i) => { w.style.fontSize = Math.min(i === acc.hl ? 200 : 230, fitSize(w, i === acc.hl ? 760 : 800, 230)) + "px"; });
+  const h = $("accl").offsetHeight, top = Math.round(860 - h / 2);
+  $("accl").style.top = top + "px"; $("acck").style.top = (top - 104) + "px";
+  $("acc").style.display = "none";
+}
+
 function render(t) {
+  renderMain(t - A);
+  if (!A) return;
+  // l'accroche : les lignes claquent l'une après l'autre (lisible dès la 2e image), puis elle s'ouvre sur la vidéo
+  const on = t < A;
+  show($("acc"), on);
+  if (!on) return;
+  const out = eio(prog(t, A - .22, .22));
+  $("acc").style.opacity = 1 - out; $("acc").style.transform = `scale(${1 + .1 * out})`;
+  [...$("accl").children].forEach((w, i) => {
+    const p = prog(t, i * .045, .12);   // tout est lisible avant 0,2 s
+    w.style.opacity = clamp(.4 + p * 2); w.style.transform = `scale(${1.16 - .16 * back(p)})${i === D.accroche.hl ? " rotate(-2deg)" : ""}`;
+  });
+  $("acck").style.opacity = 1;
+}
+
+function renderMain(t) {
   renderBackground(t, t > T.outro ? .95 : .6);
 
   // ---------- la carte : elle flotte en 3D (accroche, lisible dès la 1re image), puis se redresse au centre,

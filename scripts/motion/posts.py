@@ -28,7 +28,9 @@ V, A, N, W, P = "#8B00FF", "#C8FF3D", "#07080F", "#FFFFFF", "#F2EFE6"
 FONDS = {"violet": (V, A), "nuit": (N, A), "acide": (A, N)}   # fond, couleur du texte
 # zone 3:4 dans chaque format : (x, y, largeur, hauteur)
 FORMATS = {"instagram": (1080, 1350, (33.75, 0, 1012.5, 1350)),
-           "tiktok": (1080, 1920, (90, 250, 900, 1200))}   # TikTok : au-dessus de la légende et à gauche des boutons
+           "tiktok": (1080, 1920, (90, 250, 900, 1200)),   # TikTok : au-dessus de la légende et à gauche des boutons
+           "story": (1080, 1920, (90, 250, 900, 1250))}    # story Instagram : sous le nom du compte, au-dessus de « Envoyer un message »
+FONDS_3D = os.path.join(HERE, "fonds")   # rendus 3D (studio three.js, décembre 2026) : cadeau, ticket à gratter, chiffres gonflés
 TICKET = "M16 0H104A16 16 0 0 1 120 16V32A13 13 0 0 0 120 58V74A16 16 0 0 1 104 90H16A16 16 0 0 1 0 74V58A13 13 0 0 0 0 32V16A16 16 0 0 1 16 0Z"
 BPATH = ('transform="translate(19.99 68) scale(0.07 -0.07)" d="M690 -14Q600 -14 528.0 4.5Q456 23 405.0 57.5Q354 92 327.0 139.5Q300 187 300 245Q300 303 '
          '327.0 351.0Q354 399 405.0 433.5Q456 468 528.0 486.5Q600 505 690 505Q798 505 882.5 476.0Q967 447 1015.0 389.0Q1063 331 1063 245Q1063 163 '
@@ -59,7 +61,7 @@ html, body {{ overflow: hidden; }}
 #post.violet {{ background: radial-gradient(130% 120% at 0% 0%, #A93BFF 0%, #8B00FF 40%, #5A00B5 100%); }}
 #post.nuit {{ background: {N}; }}
 #post.acide {{ background: {A}; }}
-.zone {{ position: absolute; }}
+.zone {{ position: absolute; z-index: 2; }}
 .giant {{ position: absolute; left: 0; right: 0; top: {u(6)}; font-family: Syne, sans-serif; font-weight: 800; line-height: .84; letter-spacing: -.045em; white-space: nowrap; }}
 .giant > div {{ width: max-content; }}
 .giant .hl {{ padding: 0 {u(2)}; transform: rotate(-2deg); margin-top: {u(2.5)}; }}
@@ -188,6 +190,76 @@ def tampon(o, anneau="LE PLUS COPIÉ ✦ CODE VÉRIFIÉ ✦ LE PLUS COPIÉ ✦ C
 <div class="big" style="font-size:{u(size)};margin-top:{u(1)}">{e(big)}</div>
 <div class="mono" style="font-size:{u(3.6)};margin-top:{u(2.5)}">{e(("CHEZ " + o["brand"] + " · CODE " + o["code"]).upper())}</div></div>"""
     return "acide", inner, ""
+
+
+# ------------------------------------------------------------------ décembre 2026 : sur les rendus 3D
+def _fond3d(nom):
+    """<img> plein cadre d'un rendu 3D de scripts/motion/fonds (data URI : la page n'a pas d'adresse)."""
+    import base64
+    b64 = base64.b64encode(open(os.path.join(FONDS_3D, nom), "rb").read()).decode()
+    return (f'<img src="data:image/jpeg;base64,{b64}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0">'
+            '<div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,8,15,.55) 0%,rgba(7,8,15,0) 34%,'
+            'rgba(7,8,15,0) 62%,rgba(7,8,15,.6) 100%)"></div>')
+
+
+def fond_gonfle(pct, fmt):
+    """Nom du rendu du chiffre gonflé (« gonfle-25-4x5.jpg »), ou None s'il n'existe pas encore."""
+    nom = f"gonfle-{pct}-{'9x16' if fmt != 'instagram' else '4x5'}.jpg"
+    return nom if os.path.exists(os.path.join(FONDS_3D, nom)) else None
+
+
+def _kicker(case):
+    return (f'<div class="mono" style="position:absolute;left:0;right:0;top:0;text-align:center;font-size:{u(3.4)};color:{W};letter-spacing:.2em">'
+            f'CALENDRIER DE L\'AVENT <span style="background:{N};color:{A};padding:{u(.5)} {u(1.4)};border-radius:{u(.8)};letter-spacing:.1em;margin-left:{u(1)}">'
+            f'CASE {case}</span></div>') if case else ""
+
+
+def _de(nom):
+    return ("d'" if nom[:1].lower() in "aeiouyhéèêàâîôû" else "de ") + nom
+
+
+def calendrier(fmt="instagram", annee=2026):
+    """Lancement du calendrier de l'avent (1er décembre) : 24 jours, 24 codes ; la boîte cadeau 3D dessous."""
+    tall = fmt != "instagram"
+    inner = f"""<div style="position:absolute;left:0;right:0;top:{u(3)};text-align:center;color:{W};z-index:3">
+<div class="mono" style="font-size:{u(3.2)};letter-spacing:.22em">LE CALENDRIER DE L'AVENT BACKED</div>
+<div class="big" data-fit="{62 if tall else 56}" style="white-space:nowrap;width:max-content;margin:{u(2)} auto 0">24 jours.</div>
+<div style="margin-top:{u(1.2)}"><span class="big" data-fit="{66 if tall else 60}" style="white-space:nowrap;display:inline-block;background:{A};color:{N};padding:0 {u(1.6)};transform:rotate(-2deg)">24 codes.</span></div>
+<div class="lead" style="font-size:{u(3.8)};margin-top:{u(2.6)};line-height:1.2;text-shadow:0 2px 18px rgba(7,8,15,.6)">un code de créateur par jour,<br>du 1er au 24 décembre.</div></div>
+<div class="foot" style="color:{W};z-index:3;justify-content:center">{ticket_svg(W, V)}<span>case n°1 : ce soir, 19h · backed.fr</span></div>"""
+    return "nuit", inner, _fond3d("cadeau-9x16.jpg" if tall else "cadeau-4x5.jpg")
+
+
+def gratte(o, case=None):
+    """Story de midi : le ticket à gratter du jour. On voit le créateur, la marque et la remise ; le code reste sous
+    l'argent jusqu'à 19h (vidéo + story avec le lien)."""
+    head = f"le code {_de(o['creator'])}" if o.get("creator") else f"code {o['brand']}"
+    gain = o.get("gain") or ""
+    inner = f"""{_kicker(case)}
+<div style="position:absolute;left:0;right:0;top:{u(8)};text-align:center;color:{W};z-index:3">
+<div class="big" data-fit="62" style="white-space:nowrap;width:max-content;margin:0 auto">gratte.</div>
+<div class="lead" style="font-size:{u(5.4)};margin-top:{u(2.5)}">{e(head)}<br>chez {e(o['brand'])}</div></div>
+<div style="position:absolute;left:0;right:0;bottom:{u(8)};text-align:center;color:{W};z-index:3">
+{f'<div class="big" style="font-size:{u(11)}">{e(gain)}</div>' if gain else ''}
+<div class="mono" style="font-size:{u(3.6)};margin-top:{u(2.5)};letter-spacing:.14em">LE CODE TOMBE À 19H ↓</div></div>"""
+    return "nuit", inner, _fond3d("gratter-9x16.jpg")
+
+
+def gonfle(o, fmt="instagram", case=None, pct=None):
+    """Les grosses remises : le chiffre gonflé en 3D, « le prix dégonfle. » au-dessus, le code dessous."""
+    tall = fmt != "instagram"
+    nom = fond_gonfle(pct, fmt)
+    head = f"le code {_de(o['creator'])}" if o.get("creator") else ""
+    detail = o.get("detail") or ""
+    inner = f"""{_kicker(case)}
+<div style="position:absolute;left:0;right:0;top:{u(7)};text-align:center;color:{W};z-index:3">
+<div class="big" style="font-size:{u(13 if tall else 12)}">le prix dégonfle.</div>
+<div class="lead" style="font-size:{u(5)};margin-top:{u(2)}">chez {e(o['brand'])}</div></div>
+<div style="position:absolute;left:0;right:0;bottom:{u(1 if tall else 7)};text-align:center;color:{W};z-index:3">
+{f'<div class="lead" style="font-size:{u(3.4 if tall else 4.2)};opacity:.92">{e(detail)}</div>' if detail else ''}
+<div style="margin-top:{u(2.5)}"><span class="mono" style="display:inline-block;background:{A};color:{N};font-size:{u(5.6)};padding:{u(1)} {u(2.6)};border-radius:{u(1.2)};transform:rotate(-2deg)">{e(o['code'])}</span></div>
+{f'<div class="mono" style="font-size:{u(3.2)};margin-top:{u(2.5)};letter-spacing:.14em">{e(head.upper())} · BACKED.FR</div>' if head else ''}</div>"""
+    return "violet", inner, _fond3d(nom) if nom else ""
 
 
 # ------------------------------------------------------------------ rendu
