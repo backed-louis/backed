@@ -87,7 +87,14 @@ moyenne. Depuis le 1er décembre :
 Les rendus 3D (boîte cadeau, ticket à gratter, chiffres gonflés) viennent du studio three.js de la planche de branding ;
 ils sont stockés en JPEG dans `scripts/motion/fonds/` et les textes sont posés par `posts.py` (Chromium).
 
-## Comment les offres sont choisies
+## Programmation Buffer
+
+`scripts/reels/plan_buffer.py --depuis AAAA-MM-JJ` donne le plan de publication (JSON) des lots en cours
+(`semaine-fichiers`, `lot-special` ; pour un même jour, le lot le plus récent compte) : heures, textes, fichiers et
+réglages Buffer. Le forfait gratuit de Buffer n'accepte que 10 publications programmées par réseau : une tâche
+planifiée de Claude programme deux fois par jour ce qui manque pour les 2 jours suivants, dans la limite des places
+libres.
+
 
 - Offres `Active` et non expirées, avec un code et une marque (nom + slug), comme sur le site.
 - Les plus copiées d'abord : clics des 7 derniers jours (clics actuels − relevé « Suivi quotidien » d'il y a
