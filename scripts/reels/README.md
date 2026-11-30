@@ -92,7 +92,8 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
     « le prix dégonfle. » et il s'écrase ; la marque et le code.
 - **À gratter** (`NNg-<jour du code>-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo la veille à 20h, sans lien :
   la pièce gratte tout le ticket 3D et révèle la remise et ce sur quoi elle porte (« -15 % sur l'ensemble du site »),
-  créateur et marque au-dessus ; « le code tombe demain à 7h30 ↓ » (9h le week-end).
+  créateur et marque au-dessus, la remise seulement sous l'argent ; « le code tombe demain à 7h30 ↓ » (9h le
+  week-end).
 - **Cyber Monday** et autres typos d'un jour : `python3 scripts/motion/special.py typo --mots CYBER MON DAY. …`.
 - **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
   le code.
