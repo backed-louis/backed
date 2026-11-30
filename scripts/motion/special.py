@@ -60,8 +60,11 @@ def detail(benefit):
 
 
 def gratte(o, gain, case=None, pied="COPIE-LE SUR BACKED.FR"):
-    """Story à gratter, le matin avec le code du jour : sous l'argent, le code et la remise (et sur quoi elle porte)."""
-    return {"type": "gratte", "img": data_uri("gratter-9x16.jpg"), "quad": QUAD_GRATTE, "kicker": kicker(case),
+    """Story à gratter, le matin avec le code du jour : le logo de la marque en badge sur le ticket ; sous l'argent,
+    le code et la remise (et sur quoi elle porte)."""
+    import moteur
+    logo, style = moteur.logo_data(o.get("logo"))
+    return {"logo": logo, "logoStyle": style,"type": "gratte", "img": data_uri("gratter-9x16.jpg"), "quad": QUAD_GRATTE, "kicker": kicker(case),
             "marque": o["brand"], "createur": o.get("creator") or "", "gain": gain, "code": o["code"],
             "detail": detail(o.get("benefit")), "pied": pied, "outro": False}
 

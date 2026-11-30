@@ -93,7 +93,8 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
     « le prix dégonfle. » et il s'écrase ; la marque et le code.
 - **À gratter** (`NNg-<jour du code>-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo à 7h30 (9h le week-end),
   avec le code du jour, sans lien : la pièce gratte tout le ticket 3D et révèle le code et la remise (« AMIXEM15 /
-  -15 % sur l'ensemble du site »), qui n'apparaissent nulle part ailleurs ; créateur et marque au-dessus ; « copie-le
+  -15 % sur l'ensemble du site »), qui n'apparaissent nulle part ailleurs ; créateur et marque au-dessus, logo de la marque
+  en badge sur le coin du ticket ; « copie-le
   sur backed.fr » une fois gratté.
 - **Cyber Monday** et autres typos d'un jour : `python3 scripts/motion/special.py typo --mots CYBER MON DAY. …`.
 - **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
