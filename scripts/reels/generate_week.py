@@ -677,7 +677,7 @@ def main():
         md.append(block_post(f"{date_fr(day)} — Ticket N°{numero} (les codes de la semaine)", stem, *texts_ticket(items, numero)))
         print(f"🧾 posts image : {', '.join(os.path.basename(p) for p in post_files)}", flush=True)
     # Décembre : tout en vidéo (special.html), dans la DA « grille ». Lancement du calendrier de l'avent le 1er ; chaque
-    # jour, la veille à 20h, le ticket à gratter en story vidéo (le code tombe le lendemain matin) ; un jour par lot,
+    # jour, avec le code du jour, le ticket à gratter en story vidéo (il révèle le code et la remise) ; un jour par lot,
     # « écris une marque » (les commentaires) ; un autre, la plus grosse remise de la semaine en chiffre gonflé.
     # Vidéos spéciales : Reel Instagram à 10h et TikTok à 12h (voir plan_buffer.py).
     jours = [(jour_de(i, o), o) for i, o in enumerate(daily)]
@@ -685,7 +685,7 @@ def main():
         import special
         md.append("# Décembre : calendrier de l'avent, à gratter, gonflé, commentaires\n\nTout en vidéo 9:16. Code du "
                   "jour à 7h30 (9h le week-end). Vidéos spéciales : Reel Instagram et TikTok à 12h. Ticket à gratter : story "
-                  "Instagram vidéo, sans lien, la veille à 20h (le code tombe le lendemain matin, 7h30 ; 9h le week-end).\n")
+                  "Instagram vidéo, sans lien, avec le code du jour (7h30 ; 9h le week-end) : la pièce révèle le code.\n")
         noms = []
 
         def spe(data, nom):
@@ -705,10 +705,10 @@ def main():
             c = case_avent(d)
             if c:
                 nom = f"{i + 1:02d}g-{d.isoformat()}-gratte-{o['slug']}.mp4"
-                h = "9H" if d.weekday() >= 5 else "7H30"
-                spe(special.gratte(o, couverture.gain_court(o), c, f"LE CODE TOMBE DEMAIN À {h} ↓"), nom)
-                md.append(f"## {date_fr(d - dt.timedelta(days=1))} — Story à gratter (20h, case {c} du lendemain)\n\n"
-                          f"Story vidéo : `{nom}` (story Instagram, sans lien : le code tombe le lendemain à {h.lower()})\n")
+                h = "9h" if d.weekday() >= 5 else "7h30"
+                spe(special.gratte(o, couverture.gain_court(o), c), nom)
+                md.append(f"## {date_fr(d)} — Story à gratter ({h}, case {c})\n\n"
+                          f"Story vidéo : `{nom}` (story Instagram, sans lien : la pièce révèle le code et la remise)\n")
         if dec1:
             d = next(d for d in dates if d.day == 1)
             veille = d - dt.timedelta(days=1)   # lancement la veille à 20h : « case n°1 : demain, 7h30. »
