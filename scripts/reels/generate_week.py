@@ -405,12 +405,12 @@ def texts_tampon(o):
 
 def texts_calendrier():
     insta = ("🎁 Le calendrier de l'avent Backed est ouvert : 24 jours, 24 codes.\n\n"
-             "Chaque soir à 19h, une case s'ouvre : le code d'un créateur que tu suis, vérifié, pour tes cadeaux de Noël. "
-             "Case n°1 ce soir.\n\nActive les notifications pour ne rater aucune case.\n"
+             "Chaque matin (7h30, 9h le week-end), une case s'ouvre : le code d'un créateur que tu suis, vérifié, pour tes "
+             "cadeaux de Noël. Case n°1 demain matin.\n\nActive les notifications pour ne rater aucune case.\n"
              "💬 Une marque à trouver pour tes cadeaux ? Écris-la en commentaire, on te trouve le code de ton créateur.\n\n"
              f"{SIGN_LINK} → lien en bio\n\n#calendrierdelavent #codepromo #noel #cadeaudenoel #bonplan")
-    tiktok = ("Le calendrier de l'avent Backed : 24 jours, 24 codes 🎁 Chaque soir à 19h, le code d'un créateur. "
-              "Case n°1 ce soir, abonne-toi pour ne rater aucune case.\n"
+    tiktok = ("Le calendrier de l'avent Backed : 24 jours, 24 codes 🎁 Chaque matin, le code d'un créateur. "
+              "Case n°1 demain à 7h30, abonne-toi pour ne rater aucune case.\n"
               "💬 Une marque à trouver pour tes cadeaux ? Écris-la en commentaire.\n\n"
               "#calendrierdelavent #codepromo #noel #cadeaudenoel #bonplan")
     return tiktok, insta
@@ -437,9 +437,9 @@ def texts_commentaire():
     return tiktok, insta
 
 
-def block_special(title, name, tiktok, insta):
-    """Vidéo spéciale (décembre) : Reel Instagram à 10h, TikTok à 12h."""
-    return (f"## {title}\n\nVidéo spéciale : `{name}` (Reel Instagram à 10h, TikTok à 12h)\n\n"
+def block_special(title, name, tiktok, insta, quand="Reel Instagram et TikTok à 12h"):
+    """Vidéo spéciale (décembre) : Reel Instagram et TikTok à 12h (le lancement du calendrier : la veille, 20h)."""
+    return (f"## {title}\n\nVidéo spéciale : `{name}` ({quand})\n\n"
             f"**TikTok**\n```\n{tiktok}\n```\n\n**Instagram**\n```\n{insta}\n```\n\n")
 
 
@@ -677,15 +677,15 @@ def main():
         md.append(block_post(f"{date_fr(day)} — Ticket N°{numero} (les codes de la semaine)", stem, *texts_ticket(items, numero)))
         print(f"🧾 posts image : {', '.join(os.path.basename(p) for p in post_files)}", flush=True)
     # Décembre : tout en vidéo (special.html), dans la DA « grille ». Lancement du calendrier de l'avent le 1er ; chaque
-    # jour, le ticket à gratter en story vidéo à midi (le code tombe à 19h avec la vidéo du jour) ; un jour par lot,
+    # jour, la veille à 20h, le ticket à gratter en story vidéo (le code tombe le lendemain matin) ; un jour par lot,
     # « écris une marque » (les commentaires) ; un autre, la plus grosse remise de la semaine en chiffre gonflé.
     # Vidéos spéciales : Reel Instagram à 10h et TikTok à 12h (voir plan_buffer.py).
     jours = [(jour_de(i, o), o) for i, o in enumerate(daily)]
     if mot and any(case_avent(d) for d, _ in jours):
         import special
-        md.append("# Décembre : calendrier de l'avent, à gratter, gonflé, commentaires\n\nTout en vidéo 9:16. Vidéos "
-                  "spéciales : Reel Instagram à 10h et vidéo TikTok à 12h. Ticket à gratter : story Instagram vidéo à midi, "
-                  "sans lien (le code tombe à 19h avec la vidéo du jour).\n")
+        md.append("# Décembre : calendrier de l'avent, à gratter, gonflé, commentaires\n\nTout en vidéo 9:16. Code du "
+                  "jour à 7h30 (9h le week-end). Vidéos spéciales : Reel Instagram et TikTok à 12h. Ticket à gratter : story "
+                  "Instagram vidéo, sans lien, la veille à 20h (le code tombe le lendemain matin, 7h30 ; 9h le week-end).\n")
         noms = []
 
         def spe(data, nom):
@@ -705,14 +705,17 @@ def main():
             c = case_avent(d)
             if c:
                 nom = f"{i + 1:02d}g-{d.isoformat()}-gratte-{o['slug']}.mp4"
-                spe(special.gratte(o, couverture.gain_court(o), c), nom)
-                md.append(f"## {date_fr(d)} — Story à gratter (12h, case {c})\n\nStory vidéo : `{nom}` (story Instagram, "
-                          "sans lien : le code tombe à 19h avec la vidéo)\n")
+                h = "9H" if d.weekday() >= 5 else "7H30"
+                spe(special.gratte(o, couverture.gain_court(o), c, f"LE CODE TOMBE DEMAIN À {h} ↓"), nom)
+                md.append(f"## {date_fr(d - dt.timedelta(days=1))} — Story à gratter (20h, case {c} du lendemain)\n\n"
+                          f"Story vidéo : `{nom}` (story Instagram, sans lien : le code tombe le lendemain à {h.lower()})\n")
         if dec1:
             d = next(d for d in dates if d.day == 1)
-            nom = f"00c-{d.isoformat()}-calendrier.mp4"
-            spe(special.calendrier(1), nom)
-            md.append(block_special(f"{date_fr(d)} — Lancement du calendrier de l'avent", nom, *texts_calendrier()))
+            veille = d - dt.timedelta(days=1)   # lancement la veille à 20h : « case n°1 : demain, 7h30. »
+            nom = f"00c-{veille.isoformat()}-calendrier.mp4"
+            spe(special.calendrier(1, "demain, 9h." if d.weekday() >= 5 else "demain, 7h30."), nom)
+            md.append(block_special(f"{date_fr(veille)} — Lancement du calendrier de l'avent", nom, *texts_calendrier(),
+                                    quand="Reel Instagram et TikTok à 20h"))
         if ecris:
             sortis = [o for d, o in jours if d < ecris] or [o for d, o in jours if d != ecris]
             bulles = [{"q": f"code promo {o['brand']} ?", "r": f"{o['code']}, le code {de(o['creator'])} : {couverture.gain_court(o)}"

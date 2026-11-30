@@ -73,18 +73,26 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
   claque), « tu paies moins. et tu soutiens <créateur>. » (violet), la fin Backed. Quatre accroches tournent d'un jour à
   l'autre : « fan d'Amixem ? voilà le code. », « tu paies encore plein pot chez X ? », « ne commande pas chez X sans ce
   code. », « le code d'Amixem chez X. » (ligne « Accroche » de `publications.md`).
-- **Vidéos spéciales** (`special.html` + `special.py`) : Reel Instagram à 10h, TikTok à 12h. L'image 0 est la
+- **Horaires (depuis le 1er décembre, décision de Louis du 30/11)** : tout le matin. Code du jour à 7h30 (9h le
+  week-end) sur TikTok, Reel, story avec lien et Short YouTube (30 min après) : un code sorti tôt a toute la journée
+  pour être vu, copié, enregistré, et un calendrier de l'avent s'ouvre le matin. Nos TikTok de novembre ne montraient
+  presque pas d'écart entre midi, 19h et 21h (médianes 200 à 255 vues) : l'heure compte moins que le rendez-vous.
+  Vidéos spéciales à 12h ; story à gratter la veille à 20h, qui annonce le code du lendemain.
+- **Vidéos spéciales** (`special.html` + `special.py`) : Reel Instagram et TikTok à 12h. L'image 0 est la
   première scène complète (couverture TikTok).
-  - **Calendrier de l'avent** le 1er (`00c-…-calendrier.mp4`) : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille
-    des 24 cases, « case n°1 : ce soir, 19h. ». Du 1er au 24, le code du jour est la case du jour.
+  - **Calendrier de l'avent**, lancé la veille du 1er à 20h (`00c-…-calendrier.mp4`) : la boîte cadeau 3D animée
+    (couvercle qui saute, tickets qui jaillissent ; `fonds/cadeau-anim-9x16.mp4`, posé sous la page par le moteur),
+    « 24 jours. 24 codes. », la grille des 24 cases, « case n°1 : demain, 7h30. ». Du 1er au 24, le code du jour est
+    la case du jour.
   - **Écris une marque** (`NNc-…-ecris-une-marque.mp4`) le lendemain du lancement (sinon le 2e jour du lot) : typo
     géante sur acide, puis des bulles de commentaires avec les vrais codes déjà sortis. On répond aux demandes avec un
     lot spécial.
   - **Gonflé** (`NNc-…-gonfle-<marque>.mp4`) : la plus grosse remise de la semaine (15 % et plus, hors 1er et jour des
     commentaires). Le chiffre 3D détouré (`fonds/gonfle-<n>-alpha.webp` : 10, 15, 20, 25, 30, 40, 50) gonfle, puis
     « le prix dégonfle. » et il s'écrase ; la marque et le code.
-- **À gratter** (`NNg-…-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo de midi, sans lien : la pièce gratte le
-  ticket 3D (on ne voit que des « ? »), créateur, marque et remise ; « le code tombe à 19h ↓ ».
+- **À gratter** (`NNg-<jour du code>-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo la veille à 20h, sans lien :
+  la pièce gratte tout le ticket 3D et révèle la remise et ce sur quoi elle porte (« -15 % sur l'ensemble du site »),
+  créateur et marque au-dessus ; « le code tombe demain à 7h30 ↓ » (9h le week-end).
 - **Cyber Monday** et autres typos d'un jour : `python3 scripts/motion/special.py typo --mots CYBER MON DAY. …`.
 - **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
   le code.
