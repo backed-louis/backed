@@ -4,8 +4,8 @@
                     bulles de commentaires, puis la fin Backed ;
        gonfle     : le chiffre gonflé (rendu 3D détouré) gonfle, puis « le prix dégonfle. » et il se dégonfle ; le code ;
        calendrier : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille des 24 cases, la case du jour ;
-       gratte     : story de midi, le ticket à gratter 3D, la pièce gratte un coin (on ne voit que des « ? »), le code
-                    tombe le lendemain matin (story de la veille, 20h).
+       gratte     : story de la veille (20h), le ticket à gratter 3D ; la pièce gratte tout le ticket et révèle la remise,
+                    qui n'apparaît nulle part ailleurs ; le code tombe le lendemain matin.
      moteur.py injecte les polices, le style et les outils communs, et DATA. -->
 <meta charset="utf-8">
 <style>
@@ -245,8 +245,7 @@ function setupGratte() {
     <div class="c mono" id="rk" style="font-size:32px;top:300px"></div>
     <div class="c syne" id="rt" style="top:360px">gratte.</div>
     <div class="c syne" id="rs" style="top:560px;font-size:56px;line-height:1.15"></div>
-    <div class="c syne" id="rg" style="top:1230px"></div>
-    <div class="c mono" id="rf" style="top:1390px;font-size:34px">${esc(D.tombe || "LE CODE TOMBE DEMAIN À 7H30 ↓")}</div>`);
+    <div class="c mono" id="rf" style="top:1260px;font-size:34px">${esc(D.tombe || "LE CODE TOMBE DEMAIN À 7H30 ↓")}</div>`);
 }
 function layoutGratte() {
   show($("r1"), true);
@@ -255,7 +254,6 @@ function layoutGratte() {
   fitLines([$("rt")], 640, 230);
   $("rs").innerHTML = (D.createur ? `<div class="mot">le code ${esc(de(D.createur))}</div>` : "") + `<div class="mot">chez ${esc(D.marque)}</div>`;
   fitLines([...$("rs").children], 780, 56);
-  $("rg").textContent = D.gain || ""; fitLines([$("rg")], 700, 150);
   $("quad").style.transform = homographie([[0, 0], [600, 0], [600, 300], [0, 300]], D.quad);
   $("flk").innerHTML = Array.from({ length: 26 }, (_, i) => `<div class="flake" id="fk${i}"></div>`).join("");
   show($("r1"), false);
@@ -265,9 +263,8 @@ function renderGratte(t) {
   $("rk").style.opacity = clamp(prog(t, 0, .1) * 2);
   $("rt").style.transform = `scale(${pop($("rt"), t, .1, 1.5)})`;
   $("rs").style.transform = `scale(${pop($("rs"), t, .4, 1.2)})`;
-  $("rg").style.transform = `scale(${pop($("rg"), t, 1.2, 1.5)})`;
   const pf = .5 + .5 * Math.sin(t * 7); $("rf").style.opacity = t > 2 ? .55 + .45 * pf : clamp(prog(t, 1.8, .2));
-  // la pièce gratte : traits acide sous l'argent, et seulement des « ? » dessous
+  // la pièce gratte : la remise n'apparaît que sous l'argent gratté (rien ne la donne ailleurs)
   const p = prog(t, T.sc0, T.sc1 - T.sc0), [cx, cy, seg, q] = pathAt(p), g = $("rc").getContext("2d");
   g.clearRect(0, 0, 600, 300);
   if (p > 0) {
