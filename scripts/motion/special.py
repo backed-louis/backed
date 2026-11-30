@@ -59,12 +59,11 @@ def detail(benefit):
     return d if len(d) <= 34 else ""
 
 
-def gratte(o, gain, case=None, tombe="LE CODE TOMBE DEMAIN À 7H30 ↓"):
-    """Story à gratter, la veille à 20h : sous l'argent, la remise (et sur quoi elle porte) ; le code tombe le
-    lendemain matin."""
+def gratte(o, gain, case=None, pied="COPIE-LE SUR BACKED.FR"):
+    """Story à gratter, le matin avec le code du jour : sous l'argent, le code et la remise (et sur quoi elle porte)."""
     return {"type": "gratte", "img": data_uri("gratter-9x16.jpg"), "quad": QUAD_GRATTE, "kicker": kicker(case),
-            "marque": o["brand"], "createur": o.get("creator") or "", "gain": gain,
-            "detail": detail(o.get("benefit")), "tombe": tombe, "outro": False}
+            "marque": o["brand"], "createur": o.get("creator") or "", "gain": gain, "code": o["code"],
+            "detail": detail(o.get("benefit")), "pied": pied, "outro": False}
 
 
 if __name__ == "__main__":

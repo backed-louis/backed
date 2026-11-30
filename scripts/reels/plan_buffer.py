@@ -12,8 +12,8 @@ tôt a toute la journée pour être vu, copié, enregistré ; un calendrier de l
   publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après ;
 - 12h : vidéo spéciale du jour s'il y en a une (gonflé, « écris une marque »), en Reel Instagram et sur TikTok ;
   posts image hors décembre (tampon, ticket) : Instagram et photo TikTok ;
-- 20h, la veille : story Instagram vidéo « à gratter » (sans lien) qui annonce le code du lendemain matin ;
-  le lancement du calendrier (fichier daté de la veille du 1er) sort aussi à 20h.
+- avec le code du jour (7h30, 9h le week-end) : story Instagram vidéo « à gratter » (sans lien), qui révèle le code ;
+- le lancement du calendrier (fichier daté de la veille du 1er) sort à 20h.
 Couvertures : TikTok thumbnailOffset 0 (couverture « LE CODE DE »), Instagram 1000 ms.
 """
 import argparse
@@ -95,16 +95,16 @@ def plan_lot(md, raw):
             add(day, f"tt-video-{kind}", TT, hs, b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
             continue
         gv = re.search(r"Story vidéo : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+\.mp4)`", sec)
-        if gv:   # ticket à gratter en vidéo : story Instagram la veille à 20h, sans lien (le code tombe le lendemain matin)
-            day = dt.date.fromisoformat(gv.group(3)) - dt.timedelta(days=1)
-            add(day, "ig-gratte", IG, "20:00", "", {"type": "video", "url": raw + gv.group(1)},
+        if gv:   # ticket à gratter en vidéo : story Instagram avec le code du jour, sans lien (la pièce révèle le code)
+            day = dt.date.fromisoformat(gv.group(3))
+            add(day, "ig-gratte", IG, heure(day, "07:30", "09:00"), "", {"type": "video", "url": raw + gv.group(1)},
                 {"instagram": {"type": "story", "shouldShareToFeed": False}})
             continue
         g = re.search(r"Image : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+-story\.png)`", sec)
         if g:
-            day = dt.date.fromisoformat(g.group(3)) - dt.timedelta(days=1)
-            add(day, "ig-gratte", IG, "20:00", "", {"type": "image", "url": raw + g.group(1),
-                                                     "altText": "Ticket à gratter Backed : le code de demain est caché sous l'argent."},
+            day = dt.date.fromisoformat(g.group(3))
+            add(day, "ig-gratte", IG, heure(day, "07:30", "09:00"), "", {"type": "image", "url": raw + g.group(1),
+                                                     "altText": "Ticket à gratter Backed : le code du jour est caché sous l'argent."},
                 {"instagram": {"type": "story", "shouldShareToFeed": False}})
             continue
         p = re.search(r"Images : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+))-instagram\.png`", sec)

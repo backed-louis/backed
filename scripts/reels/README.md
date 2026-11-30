@@ -77,7 +77,8 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
   week-end) sur TikTok, Reel, story avec lien et Short YouTube (30 min après) : un code sorti tôt a toute la journée
   pour être vu, copié, enregistré, et un calendrier de l'avent s'ouvre le matin. Nos TikTok de novembre ne montraient
   presque pas d'écart entre midi, 19h et 21h (médianes 200 à 255 vues) : l'heure compte moins que le rendez-vous.
-  Vidéos spéciales à 12h ; story à gratter la veille à 20h, qui annonce le code du lendemain.
+  Vidéos spéciales à 12h ; story à gratter avec le code du jour, qui révèle le code (pas de teasing la veille,
+  décision de Louis du 30/11).
 - **Vidéos spéciales** (`special.html` + `special.py`) : Reel Instagram et TikTok à 12h. L'image 0 est la
   première scène complète (couverture TikTok).
   - **Calendrier de l'avent**, lancé la veille du 1er à 20h (`00c-…-calendrier.mp4`) : la boîte cadeau 3D animée
@@ -90,10 +91,10 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
   - **Gonflé** (`NNc-…-gonfle-<marque>.mp4`) : la plus grosse remise de la semaine (15 % et plus, hors 1er et jour des
     commentaires). Le chiffre 3D détouré (`fonds/gonfle-<n>-alpha.webp` : 10, 15, 20, 25, 30, 40, 50) gonfle, puis
     « le prix dégonfle. » et il s'écrase ; la marque et le code.
-- **À gratter** (`NNg-<jour du code>-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo la veille à 20h, sans lien :
-  la pièce gratte tout le ticket 3D et révèle la remise et ce sur quoi elle porte (« -15 % sur l'ensemble du site »),
-  créateur et marque au-dessus, la remise seulement sous l'argent ; « le code tombe demain à 7h30 ↓ » (9h le
-  week-end).
+- **À gratter** (`NNg-<jour du code>-gratte-<marque>.mp4`, 6 s) : story Instagram vidéo à 7h30 (9h le week-end),
+  avec le code du jour, sans lien : la pièce gratte tout le ticket 3D et révèle le code et la remise (« AMIXEM15 /
+  -15 % sur l'ensemble du site »), qui n'apparaissent nulle part ailleurs ; créateur et marque au-dessus ; « copie-le
+  sur backed.fr » une fois gratté.
 - **Cyber Monday** et autres typos d'un jour : `python3 scripts/motion/special.py typo --mots CYBER MON DAY. …`.
 - **Recherche** : légendes et titres YouTube commencent par « Code promo <marque> <mois> <année> », puis la remise et
   le code.

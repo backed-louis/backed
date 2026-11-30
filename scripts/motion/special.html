@@ -4,8 +4,8 @@
                     bulles de commentaires, puis la fin Backed ;
        gonfle     : le chiffre gonflé (rendu 3D détouré) gonfle, puis « le prix dégonfle. » et il se dégonfle ; le code ;
        calendrier : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille des 24 cases, la case du jour ;
-       gratte     : story de la veille (20h), le ticket à gratter 3D ; la pièce gratte tout le ticket et révèle la remise,
-                    qui n'apparaît nulle part ailleurs ; le code tombe le lendemain matin.
+       gratte     : story du matin (avec le code du jour), le ticket à gratter 3D ; la pièce gratte tout le ticket et
+                    révèle le code et la remise, qui n'apparaissent nulle part ailleurs.
      moteur.py injecte les polices, le style et les outils communs, et DATA. -->
 <meta charset="utf-8">
 <style>
@@ -245,7 +245,7 @@ function setupGratte() {
     <div class="c mono" id="rk" style="font-size:32px;top:300px"></div>
     <div class="c syne" id="rt" style="top:360px">gratte.</div>
     <div class="c syne" id="rs" style="top:560px;font-size:56px;line-height:1.15"></div>
-    <div class="c mono" id="rf" style="top:1260px;font-size:34px">${esc(D.tombe || "LE CODE TOMBE DEMAIN À 7H30 ↓")}</div>`);
+    <div class="c mono" id="rf" style="top:1260px;font-size:34px">${esc(D.pied || "COPIE-LE SUR BACKED.FR")}</div>`);
 }
 function layoutGratte() {
   show($("r1"), true);
@@ -263,7 +263,7 @@ function renderGratte(t) {
   $("rk").style.opacity = clamp(prog(t, 0, .1) * 2);
   $("rt").style.transform = `scale(${pop($("rt"), t, .1, 1.5)})`;
   $("rs").style.transform = `scale(${pop($("rs"), t, .4, 1.2)})`;
-  const pf = .5 + .5 * Math.sin(t * 7); $("rf").style.opacity = t > 2 ? .55 + .45 * pf : clamp(prog(t, 1.8, .2));
+  $("rf").style.opacity = clamp(prog(t, T.sc1, .25));   // une fois le ticket entièrement gratté
   // la pièce gratte : la remise n'apparaît que sous l'argent gratté (rien ne la donne ailleurs)
   const p = prog(t, T.sc0, T.sc1 - T.sc0), [cx, cy, seg, q] = pathAt(p), g = $("rc").getContext("2d");
   g.clearRect(0, 0, 600, 300);
@@ -273,14 +273,14 @@ function renderGratte(t) {
     for (let i = 1; i <= seg; i++) g.lineTo(PATH[i][0], PATH[i][1]);
     g.lineTo(cx, cy); g.stroke();
     g.globalCompositeOperation = "source-atop"; g.fillStyle = "#07080f"; g.textAlign = "center"; g.textBaseline = "middle";
-    let fs = 170; g.font = `800 ${fs}px Syne`;
-    while (g.measureText(D.gain || "").width > 530 && fs > 50) { fs -= 5; g.font = `800 ${fs}px Syne`; }
-    g.fillText(D.gain || "", 300, D.detail ? 125 : 150);
-    if (D.detail) {
-      let f2 = 42; g.font = `700 ${f2}px Inter`;
-      while (g.measureText(D.detail).width > 540 && f2 > 20) { f2 -= 2; g.font = `700 ${f2}px Inter`; }
-      g.fillText(D.detail, 300, 240);
-    }
+    // ligne 1 : le code, en grand ; ligne 2 : la remise et ce sur quoi elle porte
+    let fs = 110; g.font = `800 ${fs}px Mono`;
+    while (g.measureText(D.code || "").width > 540 && fs > 40) { fs -= 4; g.font = `800 ${fs}px Mono`; }
+    g.fillText(D.code || "", 300, 118);
+    const l2 = [D.gain, D.detail].filter(Boolean).join(" ");
+    let f2 = 46; g.font = `800 ${f2}px Inter`;
+    while (g.measureText(l2).width > 540 && f2 > 20) { f2 -= 2; g.font = `800 ${f2}px Inter`; }
+    g.fillText(l2, 300, 228);
     g.restore();
   }
   const on = t > T.sc0 - .3 && t < T.sc1 + .4;
