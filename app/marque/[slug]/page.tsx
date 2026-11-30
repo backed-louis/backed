@@ -24,7 +24,7 @@ export async function generateStaticParams() {
   return slugs.map(slug => ({ slug }))
 }
 
-// Les offres d'une marque, la meilleure d'abord : celles avec un code, puis les plus copiées.
+// Les offres d'une marque : celles avec un code d'abord, puis les plus copiées (aucune n'est mise en avant).
 function trier(offers: Offer[]): Offer[] {
   return [...offers].sort((a, b) =>
     Number(Boolean(b.code.trim())) - Number(Boolean(a.code.trim())) || parClassement(a, b))
@@ -64,11 +64,9 @@ export async function generateMetadata(
   const { brand, offers } = data
   const count = offers.length
   const mois = moisAnnee()
-  const best = offers[0]
   const creators = Array.from(new Set(offers.map(o => o.creator).filter(Boolean)))
   const title = titreMarque(brand.name, offers, count, mois)
-  const avec = best.code ? ` ${gainCourt(best.benefit) || best.benefit} avec le code ${best.code}.` : ''
-  const description = `${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`
+  const description = `${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}. Copie-${count > 1 ? 'les' : 'le'} en un clic, sans compte.`
 
   return {
     title,
@@ -97,7 +95,6 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
 
   const count = offers.length
   const mois = moisAnnee()
-  const best = offers[0]
   const creators = Array.from(new Set(offers.map(o => o.creator).filter(Boolean)))
   const lastSeen = offers.map(o => o.seen || '').sort().pop() || null
   const site = brand.website ? brand.website.replace(/^https?:\/\//, '').replace(/\/$/, '') : `le site ${brand.name}`
@@ -111,16 +108,17 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
       ? `Copie l'un des codes ci-dessus, va sur ${site}, ajoute tes articles au panier, puis colle le code dans le champ « code promo » au moment de payer. La réduction s'applique tout de suite.`
       : `Copie l'un des codes ci-dessus et colle-le dans le champ « code promo » sur ${site} au moment de payer. Pour les offres sans code, clique sur « Profiter de l'offre » : l'avantage s'applique via le lien du créateur.`
 
-  const meilleur = best.code
-    ? `En ${mois}, le meilleur code ${brand.name} sur Backed est ${best.code} : ${best.benefit}. Il est partagé par ${best.creator}.`
-    : `En ${mois}, la meilleure offre ${brand.name} sur Backed passe par le lien de ${best.creator} : ${best.benefit}.`
+  const dispo = offers.slice(0, 6).map(o => o.code.trim()
+    ? `${o.code} (${gainCourt(o.benefit) || o.benefit}, par ${o.creator})`
+    : `le lien de ${o.creator} (${gainCourt(o.benefit) || o.benefit})`)
+  const disponibles = `En ${mois}, ${count > 1 ? `${count} offres ${brand.name} sont partagées` : `une offre ${brand.name} est partagée`} sur Backed : ${listeFr(dispo)}${count > 6 ? ', et d\'autres plus bas sur la page' : ''}.`
   const actifs = `Oui : les ${count > 1 ? `${count} offres affichées sont actives` : 'offre affichée est active'}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
   const qui = creators.length > 1
     ? `${listeFr(creators)} ont chacun leur code ${brand.name}. En utilisant le code d'un créateur, tu soutiens directement son travail.`
     : `${creators[0]} partage le code ${brand.name} référencé sur Backed. En l'utilisant, tu soutiens directement son travail.`
 
   const faq: FaqItem[] = [
-    { q: `Quel est le meilleur code promo ${brand.name} en ce moment ?`, a: meilleur },
+    { q: `Quels codes promo ${brand.name} sont disponibles en ce moment ?`, a: disponibles },
     { q: `Comment utiliser un code promo ${brand.name} ?`, a: howTo },
     { q: `Les codes promo ${brand.name} fonctionnent-ils encore ?`, a: actifs },
     { q: `Quels créateurs ont un code promo ${brand.name} ?`, a: qui },
