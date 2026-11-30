@@ -6,11 +6,14 @@ leurs réglages Buffer. Pour un même jour, c'est le lot le plus récent qui com
 
   python3 scripts/reels/plan_buffer.py --depuis 2026-12-01 [--jusqu-a 2026-12-07] > plan.json
 
-Rythme (décembre 2026) : un code par jour, le même partout, tout en vidéo.
-- 10h : Reel Instagram de la vidéo spéciale du jour s'il y en a une (calendrier, gonflé, « écris une marque ») ;
-- 12h : story Instagram vidéo « à gratter » (sans lien) et la vidéo spéciale sur TikTok ;
-- 19h (samedi et dimanche : 18h) : vidéo TikTok, Reel Instagram, story Instagram avec le lien (rappel : Buffer ne
-  publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après.
+Rythme (depuis le 1er décembre 2026) : un code par jour, le même partout, tout en vidéo, le matin (un code sorti
+tôt a toute la journée pour être vu, copié, enregistré ; un calendrier de l'avent s'ouvre le matin).
+- 7h30 (samedi et dimanche : 9h) : vidéo TikTok, Reel Instagram, story Instagram avec le lien (rappel : Buffer ne
+  publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après ;
+- 12h : vidéo spéciale du jour s'il y en a une (gonflé, « écris une marque »), en Reel Instagram et sur TikTok ;
+  posts image hors décembre (tampon, ticket) : Instagram et photo TikTok ;
+- 20h, la veille : story Instagram vidéo « à gratter » (sans lien) qui annonce le code du lendemain matin ;
+  le lancement du calendrier (fichier daté de la veille du 1er) sort aussi à 20h.
 Couvertures : TikTok thumbnailOffset 0 (couverture « LE CODE DE »), Instagram 1000 ms.
 """
 import argparse
@@ -69,7 +72,7 @@ def plan_lot(md, raw):
         if v:
             name, num, iso, slug = v.groups()
             day = dt.date.fromisoformat(iso)
-            hv, hy = heure(day, "19:00", "18:00"), heure(day, "19:30", "18:30")
+            hv, hy = heure(day, "07:30", "09:00"), heure(day, "08:00", "09:30")
             link = "https://www.backed.fr/l/story" if num == "00" else f"https://www.backed.fr/l/story/marque/{slug}"
             vid = {"type": "video", "url": raw + name}
             add(day, "tt-video", TT, hv, b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
@@ -82,25 +85,26 @@ def plan_lot(md, raw):
                     "type": "short", "title": b["yt_title"], "categoryId": "26", "notifySubscribers": False, "madeForKids": False}})
             continue
         sp = re.search(r"Vidéo spéciale : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+)\.mp4)`", sec)
-        if sp:   # décembre : calendrier, gonflé, « écris une marque » — Reel Instagram à 10h, TikTok à 12h
+        if sp:   # décembre : gonflé, « écris une marque » à 12h ; lancement du calendrier à 20h — Reel Instagram et TikTok
             name, _, iso, kind = sp.groups()
             day = dt.date.fromisoformat(iso)
             vid = {"type": "video", "url": raw + name}
-            add(day, f"ig-reel-{kind}", IG, "10:00", b.get("Instagram", ""), dict(vid, thumbnailOffset=1000),
+            hs = "20:00" if kind.startswith("calendrier") else "12:00"
+            add(day, f"ig-reel-{kind}", IG, hs, b.get("Instagram", ""), dict(vid, thumbnailOffset=1000),
                 {"instagram": {"type": "reel", "shouldShareToFeed": True}})
-            add(day, f"tt-video-{kind}", TT, "12:00", b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
+            add(day, f"tt-video-{kind}", TT, hs, b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
             continue
         gv = re.search(r"Story vidéo : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+\.mp4)`", sec)
-        if gv:   # ticket à gratter en vidéo, story Instagram de midi, sans lien
-            day = dt.date.fromisoformat(gv.group(3))
-            add(day, "ig-gratte", IG, "12:00", "", {"type": "video", "url": raw + gv.group(1)},
+        if gv:   # ticket à gratter en vidéo : story Instagram la veille à 20h, sans lien (le code tombe le lendemain matin)
+            day = dt.date.fromisoformat(gv.group(3)) - dt.timedelta(days=1)
+            add(day, "ig-gratte", IG, "20:00", "", {"type": "video", "url": raw + gv.group(1)},
                 {"instagram": {"type": "story", "shouldShareToFeed": False}})
             continue
         g = re.search(r"Image : `((\d\d)g-(\d{4}-\d\d-\d\d)-[^`]+-story\.png)`", sec)
         if g:
-            day = dt.date.fromisoformat(g.group(3))
-            add(day, "ig-gratte", IG, "12:00", "", {"type": "image", "url": raw + g.group(1),
-                                                     "altText": "Ticket à gratter Backed : le code du jour est caché sous l'argent, il tombe à 19h."},
+            day = dt.date.fromisoformat(g.group(3)) - dt.timedelta(days=1)
+            add(day, "ig-gratte", IG, "20:00", "", {"type": "image", "url": raw + g.group(1),
+                                                     "altText": "Ticket à gratter Backed : le code de demain est caché sous l'argent."},
                 {"instagram": {"type": "story", "shouldShareToFeed": False}})
             continue
         p = re.search(r"Images : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+))-instagram\.png`", sec)
@@ -108,7 +112,7 @@ def plan_lot(md, raw):
             stem, _, iso, kind = p.groups()
             day = dt.date.fromisoformat(iso)
             alt = re.sub(r"^## [^—]+— ", "", sec.split("\n", 1)[0]).strip()
-            add(day, f"ig-post-{kind}", IG, "10:00", b.get("Instagram", ""), {"type": "image", "url": raw + stem + "-instagram.png",
+            add(day, f"ig-post-{kind}", IG, "12:00", b.get("Instagram", ""), {"type": "image", "url": raw + stem + "-instagram.png",
                                                                                 "altText": f"Backed — {alt}"},
                 {"instagram": {"type": "post", "shouldShareToFeed": True}})
             add(day, f"tt-photo-{kind}", TT, "12:00", b.get("TikTok", ""), {"type": "image", "url": raw + stem + "-tiktok.png",

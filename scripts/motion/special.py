@@ -40,10 +40,10 @@ def gonfle(o, pct, case=None):
             "code": o["code"], "outro": True, "cover": ["LE PRIX DÉGONFLE", f"-{pct} % chez {o['brand']}", f"code {o['code']}"]}
 
 
-def calendrier(case=1):
+def calendrier(case=1, quand="demain, 7h30."):
     # la boîte cadeau 3D animée (fonds/cadeau-anim-9x16.mp4, 2,4 s, studio three.js) ; image fixe en secours
     anim = os.path.exists(os.path.join(FONDS, "cadeau-anim-9x16.mp4"))
-    return {"type": "calendrier", "img": data_uri("cadeau-9x16.jpg"), "case": case, "outro": True,
+    return {"type": "calendrier", "img": data_uri("cadeau-9x16.jpg"), "case": case, "quand": quand, "outro": True,
             "fondVideo": {"fichier": "cadeau-anim-9x16.mp4"} if anim else None,
             "cover": ["LE CALENDRIER DE L'AVENT", "24 jours. 24 codes.", "un code de créateur par jour"]}
 
@@ -59,11 +59,12 @@ def detail(benefit):
     return d if len(d) <= 34 else ""
 
 
-def gratte(o, gain, case=None):
-    """Story à gratter : sous l'argent, la remise (et sur quoi elle porte) ; le code tombe à 19h."""
+def gratte(o, gain, case=None, tombe="LE CODE TOMBE DEMAIN À 7H30 ↓"):
+    """Story à gratter, la veille à 20h : sous l'argent, la remise (et sur quoi elle porte) ; le code tombe le
+    lendemain matin."""
     return {"type": "gratte", "img": data_uri("gratter-9x16.jpg"), "quad": QUAD_GRATTE, "kicker": kicker(case),
             "marque": o["brand"], "createur": o.get("creator") or "", "gain": gain,
-            "detail": detail(o.get("benefit")), "outro": False}
+            "detail": detail(o.get("benefit")), "tombe": tombe, "outro": False}
 
 
 if __name__ == "__main__":

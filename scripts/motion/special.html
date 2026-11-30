@@ -5,7 +5,7 @@
        gonfle     : le chiffre gonflé (rendu 3D détouré) gonfle, puis « le prix dégonfle. » et il se dégonfle ; le code ;
        calendrier : la boîte cadeau 3D, « 24 jours. 24 codes. », la grille des 24 cases, la case du jour ;
        gratte     : story de midi, le ticket à gratter 3D, la pièce gratte un coin (on ne voit que des « ? »), le code
-                    tombe à 19h.
+                    tombe le lendemain matin (story de la veille, 20h).
      moteur.py injecte les polices, le style et les outils communs, et DATA. -->
 <meta charset="utf-8">
 <style>
@@ -182,7 +182,7 @@ function setupCalendrier() {
   scene("k2", "acide", T.s2, T.s3, `${cells}<div class="c syne" id="kc" style="top:1190px;line-height:1.1"><div class="mot">une case par jour,</div><div class="mot">du 1er au 24 décembre.</div></div>`);
   scene("k3", "violet", T.s3, FIN, `<div class="wmk" id="w3" style="right:-300px;bottom:-140px"></div>
     <div id="big" style="position:absolute;left:220px;top:420px;width:600px;height:450px">${tk("#ffffff")}<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 300px var(--syne);color:var(--vio);letter-spacing:-.05em">${D.case || 1}</b></div>
-    <div class="c syne" id="kd" style="top:960px">case n°${D.case || 1} :</div><div class="c syne" id="ke" style="top:1110px"><span class="lab">ce soir, 19h.</span></div>
+    <div class="c syne" id="kd" style="top:960px">case n°${D.case || 1} :</div><div class="c syne" id="ke" style="top:1110px"><span class="lab">${esc(D.quand || "demain, 7h30.")}</span></div>
     <div class="c mono" id="kf" style="top:1290px;font-size:30px">ACTIVE LES NOTIFS · BACKED.FR</div>`);
 }
 function layoutCalendrier() {
@@ -246,7 +246,7 @@ function setupGratte() {
     <div class="c syne" id="rt" style="top:360px">gratte.</div>
     <div class="c syne" id="rs" style="top:560px;font-size:56px;line-height:1.15"></div>
     <div class="c syne" id="rg" style="top:1230px"></div>
-    <div class="c mono" id="rf" style="top:1390px;font-size:34px">LE CODE TOMBE À 19H ↓</div>`);
+    <div class="c mono" id="rf" style="top:1390px;font-size:34px">${esc(D.tombe || "LE CODE TOMBE DEMAIN À 7H30 ↓")}</div>`);
 }
 function layoutGratte() {
   show($("r1"), true);
