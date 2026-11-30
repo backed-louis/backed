@@ -249,7 +249,7 @@ def pick_offers(data, today, n_daily=6, n_top=3, valid_until=None, only=None, tr
             top.append(pick)
         elif spare is None and pick["gros"]:
             spare = pick
-    if len(top) == n_top and spare and not any(o["gros"] for o in top):
+    if n_top and len(top) == n_top and spare and not any(o["gros"] for o in top):
         top[-1] = spare
     # Codes du jour : d'abord les gros créateurs (marques en hausse d'abord, puis les plus suivis), puis les autres marques
     # en hausse dans l'ordre de la Search Console, puis les plus copiées ; à chaque fois, les codes des lots précédents
@@ -550,7 +550,10 @@ def main():
     start = dt.date.fromisoformat(a.start) if a.start else next_sunday(dt.date.today())
     # Le top 3 sort le dimanche (le week-end), puis un « Code du jour » du lundi au samedi. Lot spécial : un jour par
     # marque imposée, à partir de --start.
-    first = 0 if a.marques else 1
+    # Décembre (décision de Louis du 30/11) : pas de top 3. Il ne faisait pas mieux qu'un code seul (médiane ~250 vues sur
+    # TikTok) et n'a jamais été enregistré ; le dimanche devient une case du calendrier comme les autres : 7 codes du jour.
+    sans_top = start.month == 12 and not a.marques
+    first = 0 if (a.marques or sans_top) else 1
     week_end = (start + dt.timedelta(days=6)).isoformat()  # samedi : dernier « Code du jour »
     top_day = start  # le dimanche (deux jours après le vendredi où le script tourne)
     only = a.marques.split(",") if a.marques else None
@@ -566,7 +569,8 @@ def main():
         lambda o: logos.fetch(o["brand"], o["website"], o["logo_urls"], o["slug"]) is not None)
     daily, top, n_offers, n_creators, since, missing = pick_offers(data, dt.date.today(), valid_until=week_end, only=only,
                                                                    trending=trending, subs=subs, recent=recent,
-                                                                   has_logo=has_logo)
+                                                                   has_logo=has_logo, n_daily=7 if sans_top else 6,
+                                                                   n_top=0 if sans_top else 3)
     if not daily:
         sys.exit("Aucune offre active avec code et marque : rien à générer.")
     # Pas de chiffre qui bouge chaque jour dans les vidéos : elles sont générées le vendredi pour toute la semaine.
@@ -601,13 +605,15 @@ def main():
     md = [f"# Publications Backed — semaine du {date_fr(start)}\n",
           f"Généré automatiquement depuis Airtable le {dt.date.today().isoformat()} : {n_offers} offres actives, "
           "une par marque, valables jusqu'au samedi. "
-          + f"Top 3 : {source}, qui ont un code valable, avec au moins un gros créateur. Codes du jour : d'abord les gros "
+          + ("Décembre : pas de top 3, un code du jour tous les jours, dimanche compris. " if sans_top else
+             f"Top 3 : {source}, qui ont un code valable, avec au moins un gros créateur. ")
+          + f"Codes du jour : d'abord les gros "
           f"créateurs (⭐ au moins {GROS // 1_000_000} M d'abonnés YouTube ; celui du top 3 a aussi sa vidéo seule), puis "
           "les autres marques en hausse, puis les plus copiées (clics des 7 derniers jours, puis au total) ; les codes "
           "des lots précédents passent après. "
           + "Le nombre de nouvelles offres par jour n'a pas d'importance : 1 vidéo par jour, toujours.\n"]
     # Le top 3 d'abord : il se publie le dimanche, avec le classement de la semaine qui se termine.
-    if len(top) < 2 and not only:
+    if len(top) < 2 and not only and not sans_top:
         md.append(f"## {date_fr(top_day)} — Top 3 de la semaine\n\n⚠️ Pas de top 3 : moins de 2 marques en hausse "
                   "ont un code valable cette semaine.\n")
     if len(top) >= 2:
@@ -733,7 +739,7 @@ def main():
             md.append(block_special(f"{date_fr(d)} — Gonflé : la plus grosse remise de la semaine", nom, *texts_gonfle(o, d)))
         post_files += noms
         print(f"🎁 décembre : {', '.join(os.path.basename(p) for p in noms)}", flush=True)
-    if not only:
+    if not only and (start + dt.timedelta(days=7)).month != 12:
         md.append(f"## {date_fr(start + dt.timedelta(days=7))} — Top 3\n\nIl sera généré le vendredi soir d'avant, avec "
                   "les chiffres de la semaine : c'est le premier fichier du lot suivant.\n")
 

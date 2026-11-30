@@ -79,6 +79,10 @@ papier, typo géante, surligneur acide, tampon. Pas de posts image pendant le ca
   presque pas d'écart entre midi, 19h et 21h (médianes 200 à 255 vues) : l'heure compte moins que le rendez-vous.
   Vidéos spéciales à 12h ; story à gratter avec le code du jour, qui révèle le code (pas de teasing la veille,
   décision de Louis du 30/11).
+- **Pas de top 3 en décembre** (décision de Louis du 30/11) : sur TikTok, le top 3 ne faisait pas mieux qu'un code
+  seul (médiane ~250 vues sur 6 publications) et n'a jamais été enregistré ; il prenait aussi la place d'une case du
+  calendrier. En décembre, le lot du vendredi fait donc 7 codes du jour, du dimanche au samedi (dimanche à 9h). À
+  revoir en janvier (piste : « ça expire cette semaine »).
 - **Vidéos spéciales** (`special.html` + `special.py`) : Reel Instagram et TikTok à 12h. L'image 0 est la
   première scène complète (couverture TikTok).
   - **Calendrier de l'avent**, lancé la veille du 1er à 20h (`00c-…-calendrier.mp4`) : la boîte cadeau 3D animée
