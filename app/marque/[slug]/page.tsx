@@ -2,7 +2,7 @@ import { getAllCreators, getAllOffers, getCategories, getPastOffers, type Offer 
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import OfferCard from '@/components/OfferCard'
-import PremiumCard, { BrandTile } from '@/components/PremiumCard'
+import { BrandTile } from '@/components/PremiumCard'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import { SITE_URL } from '@/lib/links'
@@ -165,7 +165,7 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
       ])} />
       <main style={{ paddingTop: 96, minHeight: '100vh' }}>
         <div className="container">
-          {/* En-tête dans la DA des vidéos : la marque à gauche, son meilleur code en grande carte à droite */}
+          {/* En-tête dans la DA des vidéos : la marque, puis toutes ses offres au même niveau (aucune mise en avant) */}
           <div className="brand-hero">
             <div className="brand-hero-copy">
               <BrandTile name={brand.name} logo={brand.logo} size={84} />
@@ -185,24 +185,19 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
                 </a>
               )}
             </div>
-            {best && (
-              <div className="brand-hero-card">
-                <PremiumCard offer={best} kicker="Le meilleur code" header={false} />
-              </div>
-            )}
           </div>
 
-          {count > 1 && (
+          {count > 0 && (
             <>
               <h2 className="section-title" style={{ fontFamily: 'var(--font-syne)', fontSize: 26, marginBottom: 24 }}>
-                Les autres offres {brand.name}
+                Les offres {brand.name}
               </h2>
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
                 gap: 16, paddingBottom: 32,
               }}>
-                {offers.slice(1).map(offer => (
+                {offers.map(offer => (
                   <OfferCard key={offer.id} offer={offer} />
                 ))}
               </div>
