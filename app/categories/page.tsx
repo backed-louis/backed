@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/links'
 import { getAllOffers, getCategories } from '@/lib/airtable'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
+import { CategoryIcon } from '@/components/Icons'
 
 export const metadata: Metadata = {
   title: "Codes promo par catégorie | Backed",
@@ -13,24 +14,6 @@ export const metadata: Metadata = {
 
 
 export const revalidate = 3600
-
-const ICONS: Record<string, string> = {
-  'food-courses': '🍕', food: '🍕',
-  'tech-gaming': '🎮',
-  voyage: '✈️',
-  animaux: '🐶',
-  ecommerce: '🛍️',
-  finance: '💰',
-  sante: '💪',
-  education: '📚',
-  auto: '🚗',
-  decoration: '🖼️',
-  divertissement: '🎬',
-  mode: '👗',
-  sport: '🏋️',
-  rencontres: '💕',
-  beaute: '💄',
-}
 
 export default async function CategoriesPage() {
   const [categories, allOffers] = await Promise.all([
@@ -78,7 +61,7 @@ export default async function CategoriesPage() {
               const count = offerCounts[cat.name] || 0
               return (
                 <Link key={cat.id} href={`/categorie/${cat.slug}`} className="category-card">
-                  <span className="cat-icon" style={{ fontSize: 32, lineHeight: 1 }}>{ICONS[cat.slug] || '📦'}</span>
+                  <span className="cat-icon" style={{ fontSize: 32, lineHeight: 1, color: 'var(--accent-text)' }}><CategoryIcon slug={cat.slug} /></span>
                   <span className="cat-name" style={{
                     fontFamily: 'var(--font-syne)',
                     fontSize: 16, fontWeight: 700,

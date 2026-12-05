@@ -1,23 +1,6 @@
 import { getCategories } from '@/lib/airtable'
 import Link from 'next/link'
-
-const ICONS: Record<string, string> = {
-  'food-courses': '🍕', food: '🍕',
-  'tech-gaming': '🎮',
-  voyage: '✈️',
-  animaux: '🐶',
-  ecommerce: '🛍️',
-  finance: '💰',
-  sante: '💪',
-  education: '📚',
-  auto: '🚗',
-  decoration: '🖼️',
-  divertissement: '🎬',
-  mode: '👗',
-  sport: '🏋️',
-  rencontres: '💕',
-  beaute: '💄',
-}
+import { CategoryIcon } from './Icons'
 
 export default async function Categories({ offerCounts = {} }: { offerCounts?: Record<string, number> }) {
   const categories = await getCategories()
@@ -38,7 +21,7 @@ export default async function Categories({ offerCounts = {} }: { offerCounts?: R
         }}>
           {categories.map(cat => (
             <Link key={cat.id} href={`/categorie/${cat.slug}`} className="category-card">
-              <span className="cat-icon" style={{ fontSize: 22, lineHeight: 1 }}>{ICONS[cat.slug] || '📦'}</span>
+              <span className="cat-icon" style={{ fontSize: 22, lineHeight: 1, color: 'var(--accent-text)' }}><CategoryIcon slug={cat.slug} /></span>
               <span className="cat-name" style={{
                 fontFamily: 'var(--font-syne)',
                 fontSize: 14, fontWeight: 700,

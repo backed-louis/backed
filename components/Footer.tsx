@@ -1,6 +1,7 @@
 'use client'
 import { INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_URL } from '@/lib/links'
 import Logo from '@/components/Logo'
+import { HeartIcon } from '@/components/Icons'
 
 export function YouTubeIcon({ size = 18 }: { size?: number }) {
   return (
@@ -108,7 +109,7 @@ export default function Footer() {
   
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
 <span style={{ fontSize: 12, color: 'var(--text-4)' }}>© 2026 Backed · <a href="https://backed.fr" style={{ color: 'var(--text-4)', textDecoration: 'none' }}>backed.fr</a> · Tous droits réservés.</span>
-          <span style={{ fontSize: 12, color: 'var(--text-4)' }}>Fait avec ❤️ pour les communautés créateurs</span>
+          <span style={{ fontSize: 12, color: 'var(--text-4)' }}>Fait avec <HeartIcon style={{ display: 'inline-block', verticalAlign: '-0.15em', color: 'var(--accent-text)' }} /> pour les communautés créateurs</span>
         </div>
       </div>
     </footer>

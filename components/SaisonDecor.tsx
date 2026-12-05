@@ -6,6 +6,7 @@
 // Couche fixe qui ne capte aucun clic ; animations coupées si l'appareil demande moins de mouvement.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSaisons } from '@/components/Saison'
+import { SnowflakeIcon } from '@/components/Icons'
 import {
   Bat, Bauble, CandyCane, Cat, ChristmasTree, DeadTree, Elf, Eyes, Ghost, Gifts, Moon, PriceTag,
   Pumpkin, ShoppingBag, Sleigh, Snowman, Spider, SpiderWeb, Tombstone, Witch,
@@ -224,7 +225,7 @@ function Noel() {
       {/* neige (et quelques flocons dessinés) */}
       <Chute n={110} nMobile={45} seed={7} render={(i, v) => {
         const r = v()
-        if (i % 9 === 0) return <span style={{ color: '#fff', opacity: .8, fontSize: 12 + r * 10, lineHeight: 1 }}>❄</span>
+        if (i % 9 === 0) return <span style={{ color: '#fff', opacity: .8, fontSize: 12 + r * 10, lineHeight: 1 }}><SnowflakeIcon /></span>
         const s = 2 + r * 5
         return <span style={{ display: 'block', width: s, height: s, borderRadius: '50%', background: '#fff', opacity: 0.45 + r * 0.5, filter: r > 0.75 ? 'blur(1px)' : undefined }} />
       }} />
