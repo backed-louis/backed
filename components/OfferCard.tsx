@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { gainParts } from '@/lib/gain'
 import CodeChip from '@/components/CodeChip'
 import { BrandTile } from '@/components/PremiumCard'
+import { ArrowUpRightIcon } from './Icons'
 
 function toSlug(name: string) {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -57,7 +58,7 @@ export default function OfferCard({ offer, isPopular = false }: { offer: Offer; 
         {offer.code && <CodeChip code={offer.code} onCopy={() => track('copie')} />}
         {!offer.code && offer.sourceUrl && (
           <button type="button" className="code-chip is-revealed" onClick={e => { e.stopPropagation(); trackAndOpen() }}>
-            <span className="code-chip-code">Profiter de l&apos;offre ↗</span>
+            <span className="code-chip-code">Profiter de l&apos;offre <ArrowUpRightIcon /></span>
           </button>
         )}
         {offer.endDate && <span className="oc-end">Jusqu&apos;au {formatDate(offer.endDate)}</span>}

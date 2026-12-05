@@ -1,4 +1,4 @@
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllOffers, getCategories } from '@/lib/airtable'
 import { notFound } from 'next/navigation'
 import OfferCard from '@/components/OfferCard'
@@ -21,6 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: {
       title: `Codes promo ${category.name} — Backed`,
       description: `Découvrez les meilleurs codes promo ${category.name} partagés par vos créateurs préférés.`,
+      url: `${SITE_URL}/categorie/${category.slug}`,
+      images: OG_IMAGES,
     },
   }
 }

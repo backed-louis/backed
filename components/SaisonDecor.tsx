@@ -61,7 +61,7 @@ html[data-saison="black-friday"] body { padding-bottom: 40px; }
 
 @media (max-width: 640px) {
   .sd-desktop { display: none !important }
-  .sd-scene { transform: scale(.6) }
+  .sd-scene { transform: scale(.5) }
   .sd-web { transform: scale(.6) }
   .sd-tag { transform: scale(.7) }
   html[data-saison="halloween"] body, html[data-saison="noel"] body { padding-bottom: 64px; }
@@ -232,7 +232,7 @@ function Noel() {
       {/* guirlande lumineuse et boules qui pendent */}
       <Fil couleur="#2B3A2E">
         {(x, y, i) => i % 6 === 4 ? (
-          <div key={i} style={{ position: 'absolute', left: x - 12, top: y, transformOrigin: 'top center', animation: `sd-swing ${2.4 + (i % 3) * 0.6}s ease-in-out ${-i * 0.4}s infinite` }}>
+          <div key={i} className="sd-desktop" style={{ position: 'absolute', left: x - 12, top: y, transformOrigin: 'top center', animation: `sd-swing ${2.4 + (i % 3) * 0.6}s ease-in-out ${-i * 0.4}s infinite` }}>
             <div style={{ width: 1, height: 18 + (i % 4) * 8, background: 'rgba(255,201,77,.6)', margin: '0 auto' }} />
             <Bauble size={24} color={BOULES[i % 4]} />
           </div>
@@ -245,7 +245,7 @@ function Noel() {
         )}
       </Fil>
       {/* le traîneau du Père Noël traverse le ciel */}
-      <div className="sd sd-moving" style={{ top: 120, left: 0, animation: 'sd-sleigh 26s linear 1s infinite' }}>
+      <div className="sd sd-moving sd-desktop" style={{ top: 120, left: 0, animation: 'sd-sleigh 26s linear 1s infinite' }}>
         <div style={{ animation: 'sd-bob 1.6s ease-in-out infinite' }}><Sleigh size={300} /></div>
       </div>
       {/* scène du bas : sol enneigé, sapin, cadeaux, cannes en sucre, bonhomme de neige, lutin */}

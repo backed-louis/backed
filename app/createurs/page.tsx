@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllCreators, getAllOffers } from '@/lib/airtable'
 import Navbar from '@/components/Navbar'
 import { BarreLettres, SectionLettre, Ticket, parLettre } from '@/components/AZ'
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Les créateurs YouTube et leurs codes promo | Backed",
   description: "Retrouve les codes promo de tes créateurs YouTube préférés : Squeezie, Inoxtag, Mcfly et Carlito et bien d'autres.",
   alternates: { canonical: `${SITE_URL}/createurs` },
-  openGraph: { title: "Les créateurs YouTube et leurs codes promo | Backed", description: "Retrouve les codes promo de tes créateurs YouTube préférés : Squeezie, Inoxtag, Mcfly et Carlito et bien d'autres.", url: `${SITE_URL}/createurs` },
+  openGraph: { title: "Les créateurs YouTube et leurs codes promo | Backed", description: "Retrouve les codes promo de tes créateurs YouTube préférés : Squeezie, Inoxtag, Mcfly et Carlito et bien d'autres.", url: `${SITE_URL}/createurs`, images: OG_IMAGES },
 }
 
 
@@ -42,7 +42,7 @@ export default async function CreateursPage() {
               les <span className="hl">créateurs</span>
             </h1>
             <p style={{ color: 'var(--text-2)', fontSize: 16 }}>
-              {creatorsWithOffers.length} créateurs actifs, de A à Z, leurs codes vérifiés et à jour
+              {creatorsWithOffers.length} créateurs actifs, de A à Z, leurs codes promo
             </p>
           </div>
           <BarreLettres presentes={groupes.map(([l]) => l)} />
@@ -57,13 +57,6 @@ export default async function CreateursPage() {
                     image={creator.avatar}
                     chapeau
                     count={offerCounts[creator.name] || 0}
-                    droite={
-                      <span className="cc-platforms">
-                        {creator.platforms.map(p => (
-                          <span key={p} className={`cc-pf cc-pf-${p.toLowerCase()}`}>{p.toLowerCase()}</span>
-                        ))}
-                      </span>
-                    }
                   />
                 ))}
               </SectionLettre>

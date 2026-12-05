@@ -5,13 +5,14 @@ import OfferCard from '@/components/OfferCard'
 import { BrandTile } from '@/components/PremiumCard'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { parClassement } from '@/lib/classement'
-import { aujourdhui, dateLongue, gainCourt, listeCourte, listeFr, meilleurGain, moisAnnee, pluriel } from '@/lib/seo'
+import { aujourdhui, couper, dateLongue, gainCourt, listeCourte, listeFr, meilleurGain, moisAnnee, pluriel } from '@/lib/seo'
 import {
   CodesTable, Faq, JsonLd, LinkChips, PastCodesTable, SeoTitle,
   breadcrumbSchema, faqSchema, type FaqItem,
 } from '@/components/SeoBlocks'
+import { ArrowUpRightIcon } from '@/components/Icons'
 
 export const revalidate = 3600
 
@@ -50,8 +51,13 @@ async function getBrandData(slug: string) {
 // Titre Google : « Code promo NordVPN : -73 % (novembre 2026) | Backed ».
 function titreMarque(brand: string, offers: Offer[], count: number, mois: string) {
   const gain = meilleurGain(offers.filter(o => o.code.trim()).map(o => o.benefit))
-  if (gain) return `Code promo ${brand} : ${gain} (${mois}) | Backed`
-  return `Code promo ${brand} (${mois}) : ${count} ${pluriel(count, 'offre', 'offres')} de créateurs | Backed`
+  const essais = [
+    gain && `Code promo ${brand} : ${gain} (${mois}) | Backed`,
+    `Code promo ${brand} (${mois}) | Backed`,
+    `Code promo ${brand} | Backed`,
+  ].filter(Boolean) as string[]
+  // Google coupe les titres au-delà de ~60 caractères : on prend la première forme qui tient.
+  return essais.find(t => t.length <= 60) || essais[essais.length - 1]
 }
 
 export async function generateMetadata(
@@ -64,11 +70,13 @@ export async function generateMetadata(
   const { brand, offers } = data
   const count = offers.length
   const mois = moisAnnee()
-  const best = offers[0]
+  // La remise citée dans la description est la même que celle du titre (la meilleure).
+  const gainTitre = meilleurGain(offers.filter(o => o.code.trim()).map(o => o.benefit))
+  const best = offers.find(o => o.code.trim() && gainTitre && gainCourt(o.benefit) === gainTitre) || offers[0]
   const creators = Array.from(new Set(offers.map(o => o.creator).filter(Boolean)))
   const title = titreMarque(brand.name, offers, count, mois)
   const avec = best.code ? ` ${gainCourt(best.benefit) || best.benefit} avec le code ${best.code}.` : ''
-  const description = `${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`
+  const description = couper(`${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`, 155)
 
   return {
     title,
@@ -79,6 +87,7 @@ export async function generateMetadata(
       description,
       url: `${SITE_URL}/marque/${brand.slug}`,
       type: 'website',
+      images: OG_IMAGES,
     },
   }
 }
@@ -181,7 +190,7 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
               {brand.description && <p className="brand-hero-desc">{brand.description}</p>}
               {brand.website && (
                 <a href={brand.website} target="_blank" rel="noopener noreferrer" className="brand-hero-site">
-                  {brand.website.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗
+                  {brand.website.replace(/^https?:\/\//, '').replace(/\/$/, '')} <ArrowUpRightIcon />
                 </a>
               )}
             </div>

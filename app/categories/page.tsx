@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllOffers, getCategories } from '@/lib/airtable'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Codes promo par catégorie | Backed",
   description: "Les codes promo des créateurs YouTube classés par catégorie : tech et gaming, food, voyage, finance, beauté…",
   alternates: { canonical: `${SITE_URL}/categories` },
-  openGraph: { title: "Codes promo par catégorie | Backed", description: "Les codes promo des créateurs YouTube classés par catégorie : tech et gaming, food, voyage, finance, beauté…", url: `${SITE_URL}/categories` },
+  openGraph: { title: "Codes promo par catégorie | Backed", description: "Les codes promo des créateurs YouTube classés par catégorie : tech et gaming, food, voyage, finance, beauté…", url: `${SITE_URL}/categories`, images: OG_IMAGES },
 }
 
 
@@ -61,7 +61,7 @@ export default async function CategoriesPage() {
               const count = offerCounts[cat.name] || 0
               return (
                 <Link key={cat.id} href={`/categorie/${cat.slug}`} className="category-card">
-                  <span className="cat-icon" style={{ fontSize: 32, lineHeight: 1, color: 'var(--accent-text)' }}><CategoryIcon slug={cat.slug} /></span>
+                  <span className="cat-icon" style={{ fontSize: 32, lineHeight: 1 }}><CategoryIcon slug={cat.slug} /></span>
                   <span className="cat-name" style={{
                     fontFamily: 'var(--font-syne)',
                     fontSize: 16, fontWeight: 700,

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
 import FeaturedOffers from '@/components/FeaturedOffers'
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Backed — Les codes promo de tes créateurs YouTube",
   description: "Les codes promo de tes créateurs YouTube, au même endroit. Cherche une marque, copie le code. Gratuit, sans compte.",
   alternates: { canonical: `${SITE_URL}` },
-  openGraph: { title: "Backed — Les codes promo de tes créateurs YouTube", description: "Les codes promo de tes créateurs YouTube, au même endroit. Cherche une marque, copie le code. Gratuit, sans compte.", url: `${SITE_URL}` },
+  openGraph: { title: "Backed — Les codes promo de tes créateurs YouTube", description: "Les codes promo de tes créateurs YouTube, au même endroit. Cherche une marque, copie le code. Gratuit, sans compte.", url: `${SITE_URL}`, images: OG_IMAGES },
 }
 
 

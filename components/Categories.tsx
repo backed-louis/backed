@@ -21,7 +21,7 @@ export default async function Categories({ offerCounts = {} }: { offerCounts?: R
         }}>
           {categories.map(cat => (
             <Link key={cat.id} href={`/categorie/${cat.slug}`} className="category-card">
-              <span className="cat-icon" style={{ fontSize: 22, lineHeight: 1, color: 'var(--accent-text)' }}><CategoryIcon slug={cat.slug} /></span>
+              <span className="cat-icon" style={{ fontSize: 22, lineHeight: 1 }}><CategoryIcon slug={cat.slug} /></span>
               <span className="cat-name" style={{
                 fontFamily: 'var(--font-syne)',
                 fontSize: 14, fontWeight: 700,

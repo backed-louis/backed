@@ -7,12 +7,12 @@ import { datesBlackFriday } from '@/lib/blackfriday'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
-  // Lien « Black Friday » dans le menu, de mi-octobre à une semaine après le Cyber Monday.
+  // Lien « Black Friday » dans le menu, de mi-octobre à la fin du Cyber Monday.
   const [bf, setBf] = useState(false)
   useEffect(() => {
     const { vendredi, cyberMonday } = datesBlackFriday()
     const t = Date.now()
-    setBf(t >= vendredi.getTime() - 43 * 86400000 && t <= cyberMonday.getTime() + 7 * 86400000)
+    setBf(t >= vendredi.getTime() - 43 * 86400000 && t <= cyberMonday.getTime() + 86400000)
   }, [])
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)

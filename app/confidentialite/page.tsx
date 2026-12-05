@@ -1,3 +1,13 @@
+import type { Metadata } from 'next'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
+
+export const metadata: Metadata = {
+  title: 'Politique de confidentialité | Backed',
+  description: 'La politique de confidentialité du site backed.fr : données collectées et droits des visiteurs.',
+  alternates: { canonical: `${SITE_URL}/confidentialite` },
+  openGraph: { title: 'Politique de confidentialité | Backed', description: 'La politique de confidentialité du site backed.fr : données collectées et droits des visiteurs.', url: `${SITE_URL}/confidentialite`, images: OG_IMAGES },
+}
+
 export default function Confidentialite() {
   return (
     <main style={{ padding: '80px 24px', maxWidth: 720, margin: '0 auto' }}>

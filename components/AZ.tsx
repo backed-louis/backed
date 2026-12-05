@@ -42,7 +42,7 @@ export function SectionLettre({ lettre, n, children }: { lettre: string; n: numb
 }
 
 export function Ticket({ href, nom, image, logo = false, chapeau = false, count, droite }: {
-  href: string; nom: string; image: string | null; logo?: boolean; chapeau?: boolean; count: number; droite: ReactNode
+  href: string; nom: string; image: string | null; logo?: boolean; chapeau?: boolean; count: number; droite?: ReactNode
 }) {
   return (
     <Link href={href} className="cc-card">
