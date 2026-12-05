@@ -99,6 +99,24 @@ export function listeCourte(items: string[], n: number, autres: (k: number) => s
   return `${items.slice(0, n).join(', ')} et ${autres(items.length - n)}`
 }
 
+// Coupe un texte pour Google (titre ~60 caractères, description ~155) : on retire d'abord les dernières phrases,
+// puis, si la première est encore trop longue, on coupe à la fin d'un mot.
+export function couper(text: string, max: number): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const phrases = t.split(/(?<=[.!?])\s+/)
+  let out = ''
+  for (const p of phrases) {
+    const next = out ? `${out} ${p}` : p
+    if (next.length > max) break
+    out = next
+  }
+  if (out) return out
+  const mots = t.slice(0, max - 1).split(' ')
+  mots.pop()
+  return `${mots.join(' ').replace(/[ .,;:]+$/, '')}…`
+}
+
 export function pluriel(n: number, un: string, plusieurs: string): string {
   return n > 1 ? plusieurs : un
 }

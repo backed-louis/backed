@@ -1,3 +1,13 @@
+import type { Metadata } from 'next'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
+
+export const metadata: Metadata = {
+  title: "Conditions générales d'utilisation | Backed",
+  description: "Les conditions d'utilisation du site backed.fr : accès gratuit sans compte, codes promo des créateurs, propriété intellectuelle.",
+  alternates: { canonical: `${SITE_URL}/cgu` },
+  openGraph: { title: "Conditions générales d'utilisation | Backed", description: "Les conditions d'utilisation du site backed.fr : accès gratuit sans compte, codes promo des créateurs, propriété intellectuelle.", url: `${SITE_URL}/cgu`, images: OG_IMAGES },
+}
+
 export default function CGU() {
   return (
     <main style={{ padding: '80px 24px', maxWidth: 720, margin: '0 auto' }}>

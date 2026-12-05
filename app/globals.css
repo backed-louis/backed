@@ -500,3 +500,7 @@ html[data-saison="black-friday"] .az-bar { top: 94px; }
   .az-letter span { min-width: 52px; height: 52px; font-size: 32px; }
   .cc-gain { max-width: 100%; }
 }
+
+/* Icônes de catégories : discrètes, la remise et le code restent ce qui ressort ; violettes au survol */
+.category-card .cat-icon { color: var(--text-3); transition: color .2s ease; }
+.category-card:hover .cat-icon { color: var(--accent-text); }

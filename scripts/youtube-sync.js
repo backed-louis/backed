@@ -164,6 +164,7 @@ async function detectCodesWithClaude(description, creatorName, publishedDate) {
     ``,
     `Règles:`,
     `- Ne retourne que de vrais codes promo ou liens affiliés avec un vrai avantage chiffré ou concret`,
+    `- Dans "benefit", n'écris jamais le mot « affilié » ni « affiliation » : décris l'avantage (ex: "Lien du créateur pour acheter l'Insta360 X6")`,
     `- Ignore les mentions de réseaux sociaux`,
     `- Ignore les mots génériques (YOUTUBE, ABONNE, etc.)`,
     `- Ignore ce que le créateur vend lui-même (sa boutique, son merch, sa formation, son kit, sa newsletter) : seulement les offres d'une marque partenaire. Exception : si la chaîne est la chaîne officielle d'une marque, ses propres offres comptent.`,

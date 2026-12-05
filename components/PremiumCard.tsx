@@ -4,6 +4,7 @@ import { type Offer } from '@/lib/airtable'
 import { gainParts } from '@/lib/gain'
 import CodeChip from '@/components/CodeChip'
 import { LogoSymbole } from '@/components/Logo'
+import { ArrowUpRightIcon } from './Icons'
 
 function toSlug(name: string) {
   return name.normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -64,7 +65,7 @@ export default function PremiumCard({
               ? <CodeChip code={offer.code} masked={masked} size="lg" onCopy={() => track('copie')} />
               : offer.sourceUrl && (
                 <button type="button" className="code-chip code-chip-lg is-revealed" onClick={open}>
-                  <span className="code-chip-code">Profiter de l&apos;offre ↗</span>
+                  <span className="code-chip-code">Profiter de l&apos;offre <ArrowUpRightIcon /></span>
                 </button>
               )}
           </div>

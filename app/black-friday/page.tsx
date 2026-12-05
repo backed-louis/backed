@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllOffers, getCategories, type Offer } from '@/lib/airtable'
 import { CATEGORIES_BF, datesBlackFriday, estBlackFriday, estCumulable, parClics } from '@/lib/blackfriday'
 import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `${SITE_URL}/black-friday` },
-    openGraph: { title, description, url: `${SITE_URL}/black-friday` },
+    openGraph: { title, description, url: `${SITE_URL}/black-friday`, images: OG_IMAGES },
   }
 }
 

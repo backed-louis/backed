@@ -1,17 +1,18 @@
 import { getAllCreators, getAllOffers, getPastOffers, type Offer } from '@/lib/airtable'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import OfferCard from '@/components/OfferCard'
 import Navbar from '@/components/Navbar'
 import { SaisonChapeau } from '@/components/Saison'
 import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
 import { parClassement } from '@/lib/classement'
-import { aujourdhui, dateLongue, gainCourt, listeCourte, listeFr, moisAnnee, pluriel } from '@/lib/seo'
+import { aujourdhui, couper, dateLongue, gainCourt, listeCourte, listeFr, moisAnnee, pluriel } from '@/lib/seo'
 import {
   CodesTable, Faq, JsonLd, LinkChips, PastCodesTable, SeoTitle,
   breadcrumbSchema, faqSchema, type FaqItem,
 } from '@/components/SeoBlocks'
+import { ArrowUpRightIcon } from '@/components/Icons'
 
 export const revalidate = 3600
 
@@ -36,9 +37,10 @@ function titreCreateur(name: string, brands: string[], mois: string) {
   for (const n of [3, 2, 1]) {
     const shown = brands.slice(0, n)
     const t = `Code promo ${name} : ${shown.join(', ')}${brands.length > n ? '…' : ''} (${mois}) | Backed`
-    if (t.length <= 70 || n === 1) return t
+    if (t.length <= 60) return t
   }
-  return `Code promo ${name} (${mois}) | Backed`
+  const court = `Code promo ${name} (${mois}) | Backed`
+  return court.length <= 60 ? court : `Code promo ${name} | Backed`
 }
 
 export async function generateMetadata(
@@ -55,7 +57,7 @@ export async function generateMetadata(
   const title = titreCreateur(creator.name, brands, mois)
   const best = offers[0]
   const description = count
-    ? `Les ${count > 1 ? `${count} codes promo` : 'codes promo'} de ${creator.name} en ${mois} : ${listeCourte(brands, 4, () => "d'autres marques")}.${best?.code ? ` ${gainCourt(best.benefit) || best.benefit} chez ${best.brand} avec le code ${best.code}.` : ''} Copie son code et soutiens ${creator.name}. Gratuit, sans compte.`
+    ? couper(`Les ${count > 1 ? `${count} codes promo` : 'codes promo'} de ${creator.name} en ${mois} : ${listeCourte(brands, 4, () => "d'autres marques")}.${best?.code ? ` ${gainCourt(best.benefit) || best.benefit} chez ${best.brand} avec le code ${best.code}.` : ''} Copie son code et soutiens ${creator.name}. Gratuit, sans compte.`, 155)
     : `Les codes promo partagés par ${creator.name} sur YouTube, au même endroit sur Backed.`
   const url = `${SITE_URL}/createur/${creator.slug}`
 
@@ -63,7 +65,7 @@ export async function generateMetadata(
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'profile' },
+    openGraph: { title, description, url, type: 'profile', images: OG_IMAGES },
     // Sans offre active, la page reste accessible mais n'est pas proposée à Google (page vide).
     ...(count === 0 ? { robots: { index: false, follow: true } } : {}),
   }
@@ -209,7 +211,7 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
               ))}
               {channel && (
                 <a href={channel} target="_blank" rel="noopener noreferrer" className="brand-hero-site" style={{ marginLeft: 6 }}>
-                  Sa chaîne YouTube ↗
+                  Sa chaîne YouTube <ArrowUpRightIcon />
                 </a>
               )}
             </div>

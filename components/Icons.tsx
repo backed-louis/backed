@@ -57,6 +57,10 @@ export function CategoryIcon({ slug, style }: { slug?: string; style?: CSSProper
   return <Svg style={style}>{(slug && CATEGORY_ICONS[slug]) || CATEGORY_ICONS.autre}</Svg>
 }
 
+export function ArrowUpRightIcon({ style }: { style?: CSSProperties }) {
+  return <Svg style={{ display: 'inline-block', verticalAlign: '-0.12em', ...style }}><path d="M7 17 17 7M8.500 7H17v8.500" /></Svg>
+}
+
 export function SearchIcon({ style }: { style?: CSSProperties }) {
   return <Svg style={style}><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></Svg>
 }

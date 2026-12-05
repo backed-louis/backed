@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/links'
+import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllOffers } from '@/lib/airtable'
 import { meilleurGain } from '@/lib/seo'
 import Navbar from '@/components/Navbar'
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: TITRE,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/marques` },
-  openGraph: { title: TITRE, description: DESCRIPTION, url: `${SITE_URL}/marques` },
+  openGraph: { title: TITRE, description: DESCRIPTION, url: `${SITE_URL}/marques`, images: OG_IMAGES },
 }
 
 export const revalidate = 3600

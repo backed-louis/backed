@@ -303,7 +303,7 @@ function mapOffer(r: any, brandsMap: any, creatorsMap: any, stats?: ClickStats):
     creator: creatorsMap[creatorId] || '',
     category: brand.category,
     code: r.fields['Code'] || '',
-    benefit: r.fields['Benefit'] || '',
+    benefit: cleanBenefit(r.fields['Benefit'] || ''),
     type: r.fields['Type'] || '',
     homepagePosition: r.fields['Homepage Position'] ?? null,
     sourceUrl: r.fields['Source URL'] || '',
@@ -314,6 +314,18 @@ function mapOffer(r: any, brandsMap: any, creatorsMap: any, stats?: ClickStats):
     blackFriday: Boolean(r.fields['Black Friday']),
     seen: r.fields['Vu le'] || (r.createdTime ? String(r.createdTime).slice(0, 10) : null),
   }
+}
+
+// Les textes d'offres viennent des descriptions de vidéos. Backed ne parle pas de « liens affiliés » :
+// le lien est celui du créateur (la majuscule du début est conservée).
+export function cleanBenefit(text: string): string {
+  return (text || '')
+    .replace(/\b(lien|code)s?\s+affili[ée]s?(?![A-Za-zÀ-ÿ])/gi, (m) => {
+      const mot = /^lien/i.test(m) ? 'lien' : 'code'
+      const nom = `${mot}${/s\s+affili/i.test(m) ? 's' : ''} du créateur`
+      return m[0] === m[0].toUpperCase() ? nom[0].toUpperCase() + nom.slice(1) : nom
+    })
+    .replace(/\baffili[ée]s?(?![A-Za-zÀ-ÿ])/gi, 'du créateur')
 }
 
 // Avantage concret et chiffré : « 20 € offerts », « -15 % », « 4 mois offerts », « 7 jours gratuits »…
@@ -424,7 +436,7 @@ export async function getPastOffers(): Promise<PastOffer[]> {
       const brand = brandsMap[r.fields['Brand']?.[0]]
       return {
         code: String(r.fields['Code'] || '').trim(),
-        benefit: r.fields['Benefit'] || '',
+        benefit: cleanBenefit(r.fields['Benefit'] || ''),
         brand: brand?.name || '',
         brandSlug: brand?.slug || '',
         creator: creatorsMap[r.fields['Creator']?.[0]] || '',
