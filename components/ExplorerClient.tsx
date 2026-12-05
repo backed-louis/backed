@@ -2,6 +2,7 @@
 import { useState, useMemo } from 'react'
 import { Offer, Category } from '@/lib/airtable'
 import OfferCard from './OfferCard'
+import { SearchIcon } from './Icons'
 
 function getPopularThreshold(offers: Offer[]): number {
   const clicks = offers.map(o => o.clicks || 0).filter(c => c > 0)
@@ -111,7 +112,7 @@ export default function ExplorerClient({
 
         {filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--text-3)' }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>🔍</div>
+            <div style={{ fontSize: 40, marginBottom: 16, display: 'flex', justifyContent: 'center' }}><SearchIcon /></div>
             <p style={{ fontFamily: 'var(--font-syne)', fontSize: 18, fontWeight: 700 }}>
               Aucune offre trouvée
             </p>

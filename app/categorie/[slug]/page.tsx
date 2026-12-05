@@ -3,28 +3,11 @@ import { getAllOffers, getCategories } from '@/lib/airtable'
 import { notFound } from 'next/navigation'
 import OfferCard from '@/components/OfferCard'
 import Navbar from '@/components/Navbar'
+import { CategoryIcon } from '@/components/Icons'
 import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
-
-const ICONS: Record<string, string> = {
-  'food-courses': '🍕', food: '🍕',
-  'tech-gaming': '🎮',
-  voyage: '✈️',
-  animaux: '🐶',
-  ecommerce: '🛍️',
-  finance: '💰',
-  sante: '💪',
-  education: '📚',
-  auto: '🚗',
-  decoration: '🖼️',
-  divertissement: '🎬',
-  mode: '👗',
-  sport: '🏋️',
-  rencontres: '💕',
-  beaute: '💄',
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -67,8 +50,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <main style={{ paddingTop: 96, minHeight: '100vh' }}>
         <div className="container">
           <div style={{ paddingTop: 32, marginBottom: 56 }}>
-            <div style={{ fontSize: 52, marginBottom: 16, lineHeight: 1 }}>
-              {ICONS[category.slug] || '📦'}
+            <div style={{ fontSize: 52, marginBottom: 16, lineHeight: 1, color: 'var(--accent-text)' }}>
+              <CategoryIcon slug={category.slug} />
             </div>
             <div className="section-label">{offers.length} offre{offers.length !== 1 ? 's' : ''} active{offers.length !== 1 ? 's' : ''}</div>
             <h1 style={{
