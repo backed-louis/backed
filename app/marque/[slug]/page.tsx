@@ -80,7 +80,7 @@ export async function generateMetadata(
   const title = titreMarque(brand.name, offers, count, mois)
   const avec = best?.code ? ` ${gainCourt(best.benefit) || best.benefit} avec le code ${best.code}.` : ''
   const description = !count
-    ? couper(`Aucun code promo ${brand.name} actif sur Backed en ${mois}. Retrouve les anciens codes des créateurs et les autres marques de la même catégorie.`, 155)
+    ? couper(`Aucun code promo ${brand.name} actif sur Backed en ${mois}. Retrouve les autres marques de la même catégorie.`, 155)
     : couper(`${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`, 155)
 
   return {
