@@ -12,6 +12,7 @@ tôt a toute la journée pour être vu, copié, enregistré ; un calendrier de l
   publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après ;
 - 12h : vidéo spéciale du jour s'il y en a une (gonflé, « écris une marque »), en Reel Instagram et sur TikTok ;
   posts image hors décembre (tampon, ticket) : Instagram et photo TikTok ;
+- vidéos bonus (depuis le 13/12) : TikTok à 12h30, TikTok et Short à 18h (3 TikTok et 2 Shorts par jour) ;
 - avec le code du jour (7h30, 9h le week-end) : story Instagram vidéo « à gratter » (sans lien), qui révèle le code ;
 - le lancement du calendrier (fichier daté de la veille du 1er) sort à 20h.
 Couvertures : TikTok thumbnailOffset 0 (couverture « LE CODE DE »), Instagram 1000 ms.
@@ -82,6 +83,16 @@ def plan_lot(md, raw):
                 sched="notification")
             if b.get("yt_title"):
                 add(day, "yt-short", YT, hy, b["yt_desc"], vid, {"youtube": {
+                    "type": "short", "title": b["yt_title"], "categoryId": "26", "notifySubscribers": False, "madeForKids": False}})
+            continue
+        bo = re.search(r"Vidéo bonus : `(\d\db-(\d{4}-\d\d-\d\d)-(\d\d)h(\d\d)-[^`]+\.mp4)`", sec)
+        if bo:
+            name, iso, h, mn = bo.groups()
+            day = dt.date.fromisoformat(iso)
+            vid = {"type": "video", "url": raw + name}
+            add(day, f"tt-bonus-{h}{mn}", TT, f"{h}:{mn}", b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
+            if b.get("yt_title"):
+                add(day, f"yt-bonus-{h}{mn}", YT, f"{h}:{mn}", b["yt_desc"], vid, {"youtube": {
                     "type": "short", "title": b["yt_title"], "categoryId": "26", "notifySubscribers": False, "madeForKids": False}})
             continue
         sp = re.search(r"Vidéo spéciale : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+)\.mp4)`", sec)

@@ -100,7 +100,7 @@ function setupAccroche() {
   $("acck").innerHTML = k.length > 1 ? `${esc(k[0])}<b>${esc(k.slice(1).join(" · "))}</b>` : esc(k[0]);
   $("accl").innerHTML = acc.lignes.map((l, i) => `<div class="w${i === acc.hl ? " hl" : ""}">${esc(l)}</div>`).join("");
   show($("acc"), true);
-  [...$("accl").children].forEach((w, i) => { w.style.fontSize = Math.min(i === acc.hl ? 200 : 230, fitSize(w, i === acc.hl ? 760 : 800, 230)) + "px"; });
+  [...$("accl").children].forEach((w, i) => { w.style.fontSize = Math.min(i === acc.hl ? (acc.hl === 0 ? 330 : 200) : (acc.hl === 0 ? 110 : 230), fitSize(w, i === acc.hl ? 760 : 800, acc.hl === 0 && i === 0 ? 330 : 230)) + "px"; });
   const h = $("accl").offsetHeight, top = Math.round(860 - h / 2);
   $("accl").style.top = top + "px"; $("acck").style.top = (top - 104) + "px";
   show($("acc"), false);
@@ -177,7 +177,7 @@ function render(t) {
   if (A && t < T.offre) {
     [...$("accl").children].forEach((w, i) => {
       const p = prog(t, i * .045, .12);
-      w.style.opacity = clamp(.4 + p * 2); w.style.transform = `scale(${1.16 - .16 * back(p)})${i === D.accroche.hl ? " rotate(-2deg)" : ""}`;
+      w.style.opacity = 1; w.style.transform = `scale(${1.08 - .08 * back(p)})${i === D.accroche.hl ? " rotate(-2deg)" : ""}`;
     });
   }
   // 2. l'offre : la marque, puis la remise qui claque, puis le détail
