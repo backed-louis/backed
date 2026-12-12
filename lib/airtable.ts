@@ -332,6 +332,9 @@ export function cleanBenefit(text: string): string {
 const ADVANTAGE = /\d+([.,]\d+)?\s?(%|€|euros?\b|mois\b|jours?\b|ans?\b|go\b)|offert|gratuit|essai/i
 const PRICE_ONLY = /\d+([.,]\d+)?\s?(€|euros?)\s?(TTC\s?)?(\/|par)\s?mois/i
 const DISCOUNT_WORDS = /réduc|offert|gratuit|essai|remise|moins|économi|-\s?\d|%|bonus|cashback|seulement/i
+// « 100 % AMD », « 100 % français » : une caractéristique, pas une remise. « 100 % » ne compte que
+// suivi d'un mot qui en fait un avantage (remboursé, offert, gratuit…).
+const NOT_A_DISCOUNT = /(?<![\d.,-])100\s?%(?!\s*(rembours|offert|gratuit|de (réduc|remise)|cashback))/gi
 
 // Offre « lien » : pas de code, mais un lien personnel du créateur (ex. get.revolut.com/…/SQueezie)
 // avec un avantage chiffré. Les liens sans avantage, ou qui renvoient juste à la vidéo, restent masqués.
@@ -344,7 +347,7 @@ export function isLinkOffer(offer: Pick<Offer, 'code' | 'sourceUrl' | 'benefit'>
     return false
   }
   if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return false
-  const b = offer.benefit || ''
+  const b = (offer.benefit || '').replace(NOT_A_DISCOUNT, '')
   if (!ADVANTAGE.test(b) || /newsletter/i.test(b)) return false
   // Un simple prix (« 12 € TTC/mois ») n'est pas un avantage, sauf s'il est présenté comme une remise.
   return !(PRICE_ONLY.test(b) && !DISCOUNT_WORDS.test(b))
