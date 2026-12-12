@@ -135,6 +135,7 @@ def last_lot_codes(this_week, urls=LOTS_PRECEDENTS):
             continue
         if this_week not in txt.split("\n", 1)[0]:
             codes |= {c.lower() for c in re.findall(r"^Code (\S+?), ", txt, re.M)}
+            codes |= {c.lower() for c in re.findall(r"avec le code (\S+) ⚡", txt)}
     return codes
 
 
@@ -169,8 +170,9 @@ def trends_search_console():
 
 
 def pick_offers(data, today, n_daily=6, n_top=3, valid_until=None, only=None, trending=None, subs=None, recent=None,
-                has_logo=None):
-    """`only` : liste de marques imposées (dans cet ordre) pour les codes du jour ; pas de top 3.
+                has_logo=None, exclude=None):
+    """`exclude` : marques (en minuscules) déjà prises, pour les vidéos bonus.
+    `only` : liste de marques imposées (dans cet ordre) pour les codes du jour ; pas de top 3.
     `subs` : abonnés YouTube par id de créateur (voir youtube_subscribers) ; `recent` : codes des lots précédents."""
     week, total, since = click_stats(data, today)
     subs, recent = subs or {}, recent or set()
@@ -182,7 +184,7 @@ def pick_offers(data, today, n_daily=6, n_top=3, valid_until=None, only=None, tr
         b = brands.get((f.get("Brand") or [None])[0]) or {}
         name, slug = b.get("Name", ""), b.get("slug", "")
         code = str(f.get("Code") or "").strip()
-        if not (name and slug and code):  # même garde-fou que le site + on ne montre que des codes
+        if not (name and slug and code) or name.lower() in (exclude or ()):  # même garde-fou que le site + on ne montre que des codes
             continue
         end = str(f.get("End Date") or "")
         benefit = str(f.get("Benefit") or "").strip()
@@ -313,12 +315,18 @@ def de(nom):
     return ("d'" if nom[:1].lower() in "aeiouyhéèêàâîôû" else "de ") + nom
 
 
-def accroche(o, day, i):
+def accroche(o, day, i, bonus=False):
     """{ kicker, lignes, hl, modele } : la première seconde de la vidéo. Aucune promesse qu'on ne peut pas tenir :
     des questions, une consigne, ou le nom du créateur."""
-    c = case_avent(day)
-    kicker = f"CALENDRIER DE L'AVENT · CASE {c}" if c else "CODE DU JOUR"
+    c = None if bonus else case_avent(day)
+    kicker = f"CALENDRIER DE L'AVENT · CASE {c}" if c else ("BON PLAN" if bonus else "CODE DU JOUR")
     m, cr = o["brand"], o.get("creator") or ""
+    # 12/12 : TikTok regardé 1,1 s en moyenne. Quand la remise est chiffrée, elle ouvre la vidéo, en géant, dès
+    # l'image 0 : plus de question avant l'information.
+    gain = couverture.gain_court(o) if (o.get("pct") or o.get("gain") or o.get("benefit")) else ""
+    if gain and re.search(r"\d", gain) and len(gain) <= 14:
+        lignes = [gain, f"chez {m}"] + ([f"le code {de(cr)}"] if cr else [])
+        return {"kicker": kicker, "lignes": lignes, "hl": 0, "modele": "remise d'abord"}
     modeles = []
     if cr:
         modeles.append(("fan", ["fan", f"{de(cr)} ?", "voilà le code."], 1))
@@ -334,10 +342,10 @@ def mois_fr(day):
     return f"{MOIS[day.month - 1]} {day.year}"
 
 
-def texts_offer(o, day):
+def texts_offer(o, day, bonus=False):
     # Les captions commencent par « Code promo <marque> <mois> » : c'est ce que les gens tapent dans la
     # recherche TikTok / Instagram / YouTube (premier visiteur venu de la recherche : « code promo betclic »).
-    c = case_avent(day)
+    c = None if bonus else case_avent(day)
     gain_txt = f"-{o['pct']} %" if o["pct"] else (o.get("gain") or "")
     clair = render.first_clause(o.get("benefit") or "", 60).rstrip(" .")
     if not gain_txt and clair and not clair.endswith("…"):
@@ -448,14 +456,14 @@ def block_post(title, stem, tiktok, insta):
     return f"## {title}\n\n{files}\n**TikTok**\n```\n{tiktok}\n```\n\n**Instagram**\n```\n{insta}\n```\n\n"
 
 
-def texts_youtube(o, day=None):
+def texts_youtube(o, day=None, bonus=False):
     """Titre (100 caractères max) et description du Short YouTube. Le titre suit la recherche : « code promo
     <marque> <mois> <année> », la remise, puis le code."""
     gain = o["disc"] or o.get("gain") or render.hook_gain(o.get("benefit") or "", 50).rstrip(" .…")
     title = f"Code promo {o['brand']}" + (f" {mois_fr(day)}" if day else "") + (f" : {gain}" if gain else "")
     if len(title) + len(o["code"]) + 9 <= 100:
         title += f" (code {o['code']})"
-    c = case_avent(day) if day else None
+    c = case_avent(day) if day and not bonus else None
     desc = ((o["benefit"] + "\n" if o["benefit"] else "")
             + f"Code : {o['code']}" + (f", partagé par {o['creator']} dans sa vidéo YouTube" if o["creator"] else "")
             + f"\n👉 backed.fr/marque/{o['slug']}\n\n"
@@ -657,6 +665,35 @@ def main():
         day = start + dt.timedelta(days=first + i)
         md.append(f"## {date_fr(day)} — pas de nouvelle vidéo\n\nPas assez d'offres valables toute la semaine : "
                   "republie la vidéo qui a le mieux marché, ou saute ce jour.\n")
+    # Rythme du 12/12 : 3 TikTok et 2 Shorts par jour. En plus du code du jour, deux codes d'autres marques :
+    # 12h30 sur TikTok, 18h sur TikTok et YouTube Shorts.
+    if not only:
+        pris = {o["brand"].lower() for o in daily + top}
+        for heure, sur_youtube in (("12h30", False), ("18h00", True)):
+            extra = pick_offers(data, dt.date.today(), valid_until=week_end, trending=trending, subs=subs,
+                                recent=recent, has_logo=has_logo, n_daily=len(daily), n_top=0, exclude=pris)[0]
+            pris |= {o["brand"].lower() for o in extra}
+            # décalage d'un jour le soir : pas le même créateur à midi et le soir
+            if sur_youtube:
+                extra = extra[1:] + extra[:1]
+            for i, o in enumerate(extra):
+                day = start + dt.timedelta(days=first + i)
+                name = f"{i + 1:02d}b-{day.isoformat()}-{heure}-{o['slug']}.mp4"
+                o["logo"] = None if a.no_logo else logos.fetch(o["brand"], o["website"], o["logo_urls"], o["slug"])
+                o["accroche"], o["cta"] = accroche(o, day, i, bonus=True), CTA
+                dur, stills = make_video("offre", o, os.path.join(a.out, name), (i + 2) % 4)
+                if dur and o.get("creator"):
+                    couverture.appliquer(os.path.join(a.out, name), couverture.offre(o))
+                if dur:
+                    print(f"✅ {name} ({dur:.1f} s)", flush=True)
+                vid_rows.append(stills)
+                tiktok = texts_offer(o, day, bonus=True)[0]
+                bloc = (f"## {date_fr(day)} — Bonus {heure} : {o['brand']}\n\nVidéo bonus : `{name}` "
+                        f"(TikTok{' + YouTube Shorts' if sur_youtube else ''})\n\n**TikTok**\n```\n{tiktok}\n```\n\n")
+                if sur_youtube:
+                    titre, desc = texts_youtube(o, day, bonus=True)
+                    bloc += f"**YouTube Shorts** — titre\n```\n{titre}\n```\nDescription\n```\n{desc}\n```\n\n"
+                md.append(bloc)
     # Posts image (Instagram + TikTok mode photo), dans la grille de novembre 2026 : le tampon « le plus copié » du
     # mercredi et le ticket de caisse du dimanche suivant (les codes déjà sortis dans la semaine, rien d'avance).
     post_files = []
