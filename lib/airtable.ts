@@ -480,3 +480,15 @@ export async function getAllBrands(): Promise<Brand[]> {
     .filter((b: Brand) => b.slug)
     .sort(byName)
 }
+
+// Marques qui ont eu des offres mais n'en ont plus aucune affichable. Leur page reste en ligne :
+// sans cela, elle répond 404 et Google la retire, alors que c'est souvent une page qui amène du monde.
+export async function getDormantBrands() {
+  const data = await loadData()
+  const { brandsMap } = buildMapsFrom(data)
+  const active = new Set((await getAllOffers()).map((o) => o.brandSlug))
+  return data.brands
+    .filter((r: any) => r.fields['Offers']?.length)
+    .map((r: any) => brandsMap[r.id])
+    .filter((b) => b.name && b.slug && b.description.trim() && b.category && !active.has(b.slug))
+}

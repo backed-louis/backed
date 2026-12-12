@@ -1,4 +1,4 @@
-import { getAllCreators, getAllOffers, getCategories, getPastOffers, type Offer } from '@/lib/airtable'
+import { getAllCreators, getAllOffers, getCategories, getDormantBrands, getPastOffers, type Offer } from '@/lib/airtable'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import OfferCard from '@/components/OfferCard'
@@ -35,16 +35,19 @@ function trier(offers: Offer[]): Offer[] {
 async function getBrandData(slug: string) {
   const allOffers = await getAllOffers()
   const offers = trier(allOffers.filter(o => o.brandSlug === slug))
-  if (offers.length === 0) return null
 
-  const brand = {
-    name: offers[0].brand,
-    slug: offers[0].brandSlug,
-    description: offers[0].brandDescription,
-    logo: offers[0].brandLogo,
-    website: offers[0].brandWebsite,
-    category: offers[0].category,
-  }
+  // Plus aucune offre affichable : la page reste en ligne avec la fiche de la marque.
+  const brand = offers.length
+    ? {
+        name: offers[0].brand,
+        slug: offers[0].brandSlug,
+        description: offers[0].brandDescription,
+        logo: offers[0].brandLogo,
+        website: offers[0].brandWebsite,
+        category: offers[0].category,
+      }
+    : (await getDormantBrands()).find(b => b.slug === slug)
+  if (!brand) return null
   return { brand, offers, allOffers }
 }
 
@@ -75,8 +78,10 @@ export async function generateMetadata(
   const best = offers.find(o => o.code.trim() && gainTitre && gainCourt(o.benefit) === gainTitre) || offers[0]
   const creators = Array.from(new Set(offers.map(o => o.creator).filter(Boolean)))
   const title = titreMarque(brand.name, offers, count, mois)
-  const avec = best.code ? ` ${gainCourt(best.benefit) || best.benefit} avec le code ${best.code}.` : ''
-  const description = couper(`${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`, 155)
+  const avec = best?.code ? ` ${gainCourt(best.benefit) || best.benefit} avec le code ${best.code}.` : ''
+  const description = !count
+    ? couper(`Aucun code promo ${brand.name} actif sur Backed en ${mois}. Retrouve les anciens codes des créateurs et les autres marques de la même catégorie.`, 155)
+    : couper(`${count} ${pluriel(count, 'code promo', 'codes promo')} ${brand.name} en ${mois}, repérés dans les vidéos de ${listeCourte(creators, 3, () => "d'autres créateurs")}.${avec} Copie-le en un clic, sans compte.`, 155)
 
   return {
     title,
@@ -120,15 +125,17 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
       ? `Copie l'un des codes ci-dessus, va sur ${site}, ajoute tes articles au panier, puis colle le code dans le champ « code promo » au moment de payer. La réduction s'applique tout de suite.`
       : `Copie l'un des codes ci-dessus et colle-le dans le champ « code promo » sur ${site} au moment de payer. Pour les offres sans code, clique sur « Profiter de l'offre » : l'avantage s'applique via le lien du créateur.`
 
-  const meilleur = best.code
+  const meilleur = best?.code
     ? `En ${mois}, le meilleur code ${brand.name} sur Backed est ${best.code} : ${best.benefit}. Il est partagé par ${best.creator}.`
+    : !best
+    ? `Aucun code promo ${brand.name} n'est actif sur Backed en ${mois}.`
     : `En ${mois}, la meilleure offre ${brand.name} sur Backed passe par le lien de ${best.creator} : ${best.benefit}.`
   const actifs = `Oui : les ${count > 1 ? `${count} offres affichées sont actives` : 'offre affichée est active'}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
   const qui = creators.length > 1
     ? `${listeFr(creators)} ont chacun leur code ${brand.name}. En utilisant le code d'un créateur, tu soutiens directement son travail.`
     : `${creators[0]} partage le code ${brand.name} référencé sur Backed. En l'utilisant, tu soutiens directement son travail.`
 
-  const faq: FaqItem[] = [
+  const faq: FaqItem[] = !count ? [] : [
     { q: `Quel est le meilleur code promo ${brand.name} en ce moment ?`, a: meilleur },
     { q: `Comment utiliser un code promo ${brand.name} ?`, a: howTo },
     { q: `Les codes promo ${brand.name} fonctionnent-ils encore ?`, a: actifs },
@@ -165,8 +172,8 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
   return (
     <>
       <Navbar />
-      <JsonLd data={itemListSchema} />
-      <JsonLd data={faqSchema(faq)} />
+      {count > 0 && <JsonLd data={itemListSchema} />}
+      {count > 0 && <JsonLd data={faqSchema(faq)} />}
       <JsonLd data={breadcrumbSchema([
         { name: 'Backed', url: SITE_URL },
         ...(categorySlug ? [{ name: brand.category, url: `${SITE_URL}/categorie/${categorySlug}` }] : []),
@@ -179,13 +186,13 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
             <div className="brand-hero-copy">
               <BrandTile name={brand.name} logo={brand.logo} size={84} />
               <span className="kicker" style={{ marginTop: 26 }}>
-                Code promo · {count} offre{count !== 1 ? 's' : ''} active{count !== 1 ? 's' : ''}
+                {count > 0 ? `Code promo · ${count} ${pluriel(count, 'offre active', 'offres actives')}` : 'Code promo'}
               </span>
               <h1 className="brand-hero-title">
                 code promo <span className="hl">{brand.name}</span>
               </h1>
               <p className="brand-hero-maj">
-                Mis à jour le {aujourdhui()} · {pluriel(count, 'code partagé par', 'codes partagés par')} {listeCourte(creators, 3, k => `${k} ${pluriel(k, 'autre', 'autres')}`)}
+                Mis à jour le {aujourdhui()}{count > 0 && <> · {pluriel(count, 'code partagé par', 'codes partagés par')} {listeCourte(creators, 3, k => `${k} ${pluriel(k, 'autre', 'autres')}`)}</>}
               </p>
               {brand.description && <p className="brand-hero-desc">{brand.description}</p>}
               {brand.website && (
@@ -213,30 +220,44 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
             </>
           )}
 
+          {count === 0 && (
+            <p className="seo-p">
+              {`Aucun code promo ${brand.name} n'est actif en ce moment. La page sera mise à jour dès qu'un créateur en partagera un.`}
+            </p>
+          )}
+
           {/* ─── Bloc contenu SEO ─── */}
           <section className="seo-section">
-            <SeoTitle first>Tous les codes promo {brand.name} de {mois}</SeoTitle>
-            <CodesTable offers={offers} col="creator" creatorSlugs={creatorSlugs} />
+            {count > 0 && (
+              <>
+              <SeoTitle first>Tous les codes promo {brand.name} de {mois}</SeoTitle>
+              <CodesTable offers={offers} col="creator" creatorSlugs={creatorSlugs} />
 
-            <SeoTitle>Comment utiliser un code promo {brand.name} ?</SeoTitle>
-            <p className="seo-p">{howTo}</p>
-            <p className="seo-p">
-              {`Toutes les offres ${brand.name} référencées sur Backed viennent de créateurs YouTube partenaires de la marque, qui les partagent dans la description de leurs vidéos. En utilisant le code ou le lien d'un créateur, tu soutiens directement son travail.`}
-            </p>
+              <SeoTitle>Comment utiliser un code promo {brand.name} ?</SeoTitle>
+              <p className="seo-p">{howTo}</p>
+              <p className="seo-p">
+                {`Toutes les offres ${brand.name} référencées sur Backed viennent de créateurs YouTube partenaires de la marque, qui les partagent dans la description de leurs vidéos. En utilisant le code ou le lien d'un créateur, tu soutiens directement son travail.`}
+              </p>
+              </>
+            )}
 
             {past.length > 0 && (
               <>
                 <SeoTitle>Anciens codes promo {brand.name}</SeoTitle>
                 <p className="seo-p">
                   Ces codes ne sont plus actifs : leur date de fin est passée, ou le créateur ne les partage plus.
-                  Utilise plutôt {count > 1 ? 'les codes' : 'le code'} du haut de la page.
+                  {count > 0 && `Utilise plutôt ${count > 1 ? 'les codes' : 'le code'} du haut de la page.`}
                 </p>
                 <PastCodesTable past={past} col="creator" creatorSlugs={creatorSlugs} activeBrands={activeBrands} />
               </>
             )}
 
-            <SeoTitle>Questions fréquentes</SeoTitle>
-            <Faq items={faq} />
+            {faq.length > 0 && (
+              <>
+                <SeoTitle>Questions fréquentes</SeoTitle>
+                <Faq items={faq} />
+              </>
+            )}
 
             {related.length > 0 && (
               <>
