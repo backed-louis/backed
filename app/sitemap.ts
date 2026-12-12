@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { getAllCreators, getCategories, getAllOffers } from '@/lib/airtable'
+import { getAllCreators, getCategories, getAllOffers, getDormantBrands } from '@/lib/airtable'
 
 import { SITE_URL as BASE_URL } from '@/lib/links'
 
@@ -11,8 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCategories(),
     getAllOffers(),
   ])
-  // Seules les marques qui ont au moins un code affiché ont une page.
-  const brandSlugs = Array.from(new Set(offers.map(o => o.brandSlug).filter(Boolean)))
+  // Les marques avec un code affiché, plus celles qui en ont eu (leur page reste en ligne).
+  const dormant = (await getDormantBrands()).map(b => b.slug)
+  const brandSlugs = Array.from(new Set([...offers.map(o => o.brandSlug).filter(Boolean), ...dormant]))
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
