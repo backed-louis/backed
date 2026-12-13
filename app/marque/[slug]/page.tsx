@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { parClassement } from '@/lib/classement'
+import { getDuos } from '@/lib/duos'
 import { aujourdhui, couper, dateLongue, gainCourt, listeCourte, listeFr, meilleurGain, moisAnnee, pluriel } from '@/lib/seo'
 import {
   CodesTable, Faq, JsonLd, LinkChips, PastCodesTable, SeoTitle,
@@ -108,6 +109,7 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
   const creatorSlugs = Object.fromEntries(creatorsList.map(c => [c.name, c.slug]))
   const activeBrands = new Set(allOffers.map(o => o.brandSlug))
   const past = allPast.filter(p => p.brandSlug === brand.slug).slice(0, 8)
+  const duos = (await getDuos()).filter(d => d.brandSlug === brand.slug && offers.some(o => o.creator === d.creator))
 
   const count = offers.length
   const mois = moisAnnee()
@@ -256,6 +258,13 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
               <>
                 <SeoTitle>Questions fréquentes</SeoTitle>
                 <Faq items={faq} />
+              </>
+            )}
+
+            {duos.length > 0 && (
+              <>
+                <SeoTitle>Le code {brand.name} par créateur</SeoTitle>
+                <LinkChips links={duos.map(d => ({ href: `/code/${d.slug}`, label: `Code ${brand.name} ${d.creator}` }))} />
               </>
             )}
 

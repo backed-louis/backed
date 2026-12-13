@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar'
 import { SaisonChapeau } from '@/components/Saison'
 import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
 import { parClassement } from '@/lib/classement'
+import { getDuos } from '@/lib/duos'
 import { aujourdhui, couper, dateLongue, gainCourt, listeCourte, listeFr, moisAnnee, pluriel } from '@/lib/seo'
 import {
   CodesTable, Faq, JsonLd, LinkChips, PastCodesTable, SeoTitle,
@@ -143,6 +144,8 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
     },
   }
 
+  const duos = (await getDuos()).filter(d => d.creator === creator.name && offers.some(o => o.brandSlug === d.brandSlug))
+
   return (
     <>
       <Navbar />
@@ -257,6 +260,13 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
                 <>
                   <SeoTitle>Questions fréquentes</SeoTitle>
                   <Faq items={faq} />
+                </>
+              )}
+
+              {duos.length > 0 && (
+                <>
+                  <SeoTitle>Ses codes, marque par marque</SeoTitle>
+                  <LinkChips links={duos.map(d => ({ href: `/code/${d.slug}`, label: `Code ${d.brand} ${creator.name}` }))} />
                 </>
               )}
 

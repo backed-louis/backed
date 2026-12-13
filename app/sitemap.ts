@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { getDuos } from '@/lib/duos'
 import { getAllCreators, getCategories, getAllOffers, getDormantBrands } from '@/lib/airtable'
 
 import { SITE_URL as BASE_URL } from '@/lib/links'
@@ -55,5 +56,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
-  return [...staticRoutes, ...creatorRoutes, ...categoryRoutes, ...brandRoutes]
+  // Pages « code <marque> <créateur> » : seulement celles qui ont une offre affichée.
+  const duoRoutes: MetadataRoute.Sitemap = (await getDuos())
+    .filter(d => offers.some(o => o.brandSlug === d.brandSlug && o.creator === d.creator))
+    .map(d => ({
+      url: `${BASE_URL}/code/${d.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    }))
+
+  return [...staticRoutes, ...duoRoutes, ...creatorRoutes, ...categoryRoutes, ...brandRoutes]
 }
