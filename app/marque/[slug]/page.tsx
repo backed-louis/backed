@@ -132,7 +132,7 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
     : !best
     ? `Aucun code promo ${brand.name} n'est actif sur Backed en ${mois}.`
     : `En ${mois}, la meilleure offre ${brand.name} sur Backed passe par le lien de ${best.creator} : ${best.benefit}.`
-  const actifs = `Oui : les ${count > 1 ? `${count} offres affichées sont actives` : 'offre affichée est active'}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
+  const actifs = `Oui : ${count > 1 ? `les ${count} offres affichées sont actives` : "l'offre affichée est active"}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
   const qui = creators.length > 1
     ? `${listeFr(creators)} ont chacun leur code ${brand.name}. En utilisant le code d'un créateur, tu soutiens directement son travail.`
     : `${creators[0]} partage le code ${brand.name} référencé sur Backed. En l'utilisant, tu soutiens directement son travail.`
