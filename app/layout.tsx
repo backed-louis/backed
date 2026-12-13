@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import SaisonDecor from '@/components/SaisonDecor'
+import PageTransition from '@/components/PageTransition'
 import { SITE_URL, SOCIAL_URLS } from '@/lib/links'
 // Polices hébergées dans le dépôt (app/fonts, licence OFL), plus téléchargées chez Google à chaque build :
 // ce téléchargement faisait échouer des builds Vercel au hasard (« next/font/google queries have exactly one entry »).
@@ -75,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body style={{ fontFamily: 'var(--font-inter)' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
         <div className="ambience" aria-hidden><div className="ambience-grain" /><div className="ambience-vignette" /></div>
-        {children}
+        <PageTransition>{children}</PageTransition>
         <SaisonDecor />
         <Analytics />
       </body>

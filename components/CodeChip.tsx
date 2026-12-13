@@ -49,6 +49,7 @@ export default function CodeChip({
     e.stopPropagation()
     e.preventDefault()
     navigator.clipboard?.writeText(code).catch(() => {})
+    navigator.vibrate?.(12) // petit retour au doigt sur les téléphones qui le permettent
     scramble()
     setRevealed(true)
     if (timer.current) clearTimeout(timer.current)
