@@ -127,7 +127,7 @@ export function LinkChips({ links }: { links: { href: string; label: string; sub
   return (
     <div className="seo-chips">
       {links.map((l) => (
-        <Link key={l.href} href={l.href} className="seo-chip">
+        <Link key={`${l.href}-${l.label}`} href={l.href} className="seo-chip">
           <span>{l.label}</span>
           {l.sub && <span className="seo-chip-sub">{l.sub}</span>}
         </Link>
