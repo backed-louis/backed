@@ -9,13 +9,22 @@ leurs réglages Buffer. Pour un même jour, c'est le lot le plus récent qui com
 Rythme (depuis le 1er décembre 2026) : un code par jour, le même partout, tout en vidéo, le matin (un code sorti
 tôt a toute la journée pour être vu, copié, enregistré ; un calendrier de l'avent s'ouvre le matin).
 - 7h30 (samedi et dimanche : 9h) : vidéo TikTok, Reel Instagram, story Instagram avec le lien (rappel : Buffer ne
-  publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après ;
+  publie pas seul une story à lien, il envoie une notification) ; Short YouTube 30 min après, si le quota le permet ;
 - 12h : vidéo spéciale du jour s'il y en a une (gonflé, « écris une marque »), en Reel Instagram et sur TikTok ;
   posts image hors décembre (tampon, ticket) : Instagram et photo TikTok ;
-- vidéos bonus (depuis le 13/12) : TikTok à 12h30, TikTok et Short à 18h (3 TikTok et 2 Shorts par jour) ;
+- vidéos bonus (depuis le 13/12) : TikTok à 12h30 et à 18h, pas de Short (3 TikTok et 1 Short par jour) ;
 - avec le code du jour (7h30, 9h le week-end) : story Instagram vidéo « à gratter » (sans lien), qui révèle le code ;
 - le lancement du calendrier (fichier daté de la veille du 1er) sort à 20h.
 Couvertures : TikTok thumbnailOffset 0 (couverture « LE CODE DE »), Instagram 1000 ms.
+
+YouTube (constaté le 15/12/2026) : Buffer, en offre gratuite, ne publie qu'UN Short par 24 heures glissantes sur la
+chaîne ; un Short de plus part en erreur (« daily posting limit ») et n'est pas réessayé. Seul le code du jour va
+donc sur YouTube. Avec --yt-dernier (heure du dernier Short programmé ou publié) et --yt-existants (fichiers déjà sur
+YouTube dans Buffer, brouillons compris), le script place chaque nouveau Short au plus tôt à l'heure prévue, et au
+moins 24 h 20 après le Short précédent (heure arrondie aux 5 minutes supérieures) ; s'il dépasse 22h30 ce jour-là,
+le Short est marqué "saute" (le code reste sur TikTok et Instagram) et le jour suivant repart à l'heure prévue.
+  python3 scripts/reels/plan_buffer.py --depuis 2026-12-16 --jusqu-a 2026-12-18 \
+    --yt-dernier 2026-12-17T18:15:00Z --yt-existants 04-2026-12-16-holy.mp4,05-2026-12-17-emma-sleep.mp4
 """
 import argparse
 import datetime as dt
@@ -28,6 +37,8 @@ import urllib.request
 REPO = "backed-louis/backed"
 IG, TT, YT = "6ad50c9d778b240e2f4c1230", "6ad50d77778b240e2f4c1db5", "6ae5f97c2f1f5ed64831e115"
 TZ = "+01:00"   # Paris en hiver (décembre à mars)
+YT_ECART = dt.timedelta(hours=24, minutes=20)   # 1 Short par 24 h glissantes, avec 20 min de marge (retards d'envoi)
+YT_AU_PLUS_TARD = dt.time(22, 30)
 
 
 def sha_of(branch):
@@ -91,10 +102,7 @@ def plan_lot(md, raw):
             day = dt.date.fromisoformat(iso)
             vid = {"type": "video", "url": raw + name}
             add(day, f"tt-bonus-{h}{mn}", TT, f"{h}:{mn}", b.get("TikTok", ""), dict(vid, thumbnailOffset=0))
-            if b.get("yt_title"):
-                add(day, f"yt-bonus-{h}{mn}", YT, f"{h}:{mn}", b["yt_desc"], vid, {"youtube": {
-                    "type": "short", "title": b["yt_title"], "categoryId": "26", "notifySubscribers": False, "madeForKids": False}})
-            continue
+            continue   # pas de Short : le quota YouTube (1 par 24 h) est gardé pour le code du jour
         sp = re.search(r"Vidéo spéciale : `((\w+)-(\d{4}-\d\d-\d\d)-([^`]+)\.mp4)`", sec)
         if sp:   # décembre : gonflé, « écris une marque » à 12h ; lancement du calendrier à 20h — Reel Instagram et TikTok
             name, _, iso, kind = sp.groups()
@@ -131,11 +139,36 @@ def plan_lot(md, raw):
     return jours
 
 
+def instant(iso):
+    return dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+
+
+def placer_shorts(plan, dernier, existants):
+    """Place les nouveaux Shorts YouTube à 24 h 20 au moins l'un de l'autre (voir l'en-tête)."""
+    paris = dt.timezone(dt.timedelta(hours=1))
+    for p in sorted((p for p in plan if p["channelId"] == YT), key=lambda p: p["dueAt"]):
+        if p["asset"]["url"].rsplit("/", 1)[-1] in existants:
+            p["existe"] = True
+            continue
+        prevu = instant(p["dueAt"]).astimezone(paris)
+        t = prevu if dernier is None else max(prevu, dernier.astimezone(paris) + YT_ECART)
+        if t.second or t.microsecond or t.minute % 5:
+            t = t.replace(second=0, microsecond=0) + dt.timedelta(minutes=5 - t.minute % 5)
+        if t.date() != prevu.date() or t.time() > YT_AU_PLUS_TARD:
+            p["saute"] = True
+            continue
+        if t != prevu:
+            p["decale_de"], p["dueAt"] = p["dueAt"], t.strftime("%Y-%m-%dT%H:%M:%S") + TZ
+        dernier = t
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--depuis", required=True, help="premier jour à programmer (AAAA-MM-JJ)")
     ap.add_argument("--jusqu-a", dest="jusqua", help="dernier jour (inclus)")
     ap.add_argument("--branches", default="semaine-fichiers,lot-special")
+    ap.add_argument("--yt-dernier", help="heure du dernier Short YouTube programmé, en cours ou publié (ISO 8601)")
+    ap.add_argument("--yt-existants", default="", help="fichiers déjà sur YouTube dans Buffer, séparés par des virgules")
     a = ap.parse_args()
     lots = []
     for br in a.branches.split(","):
@@ -152,6 +185,8 @@ def main():
     for _, br, sha, j in lots:
         jours.update(j)
     plan = [p for d, ps in sorted(jours.items()) if d >= a.depuis and (not a.jusqua or d <= a.jusqua) for p in ps]
+    placer_shorts(plan, instant(a.yt_dernier) if a.yt_dernier else None,
+                  {f.strip() for f in a.yt_existants.split(",") if f.strip()})
     plan.sort(key=lambda p: (p["dueAt"], p["channelId"]))
     json.dump({"lots": [{"branche": br, "commit": sha, "date": c} for c, br, sha, _ in lots], "plan": plan},
               sys.stdout, ensure_ascii=False, indent=1)
