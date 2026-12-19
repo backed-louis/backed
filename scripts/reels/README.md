@@ -25,6 +25,15 @@ Chaque run prépare :
 Pas de carrousel de la semaine (arrêté en novembre 2026) : il donnait tous les codes d'avance, sans effet d'attente.
 Chaque code sort le jour même, une seule fois.
 
+## Test des accroches (depuis le lot du 27 décembre 2026)
+
+Quand la remise est chiffrée, une vidéo sur deux ouvre sur la remise seule (« remise d'abord » : « -15 % chez Saily,
+le code de Squeezie »), l'autre sur une interpellation qui garde la remise en géant (« tu paies plein pot chez Saily ?
+-15 % »). Les bonus de 12h30 sont décalés d'un cran, pour que chaque jour mélange les deux. La même phrase ouvre la
+légende TikTok et Instagram, juste avant « Code promo <marque> <mois> » (gardé pour la recherche) ; les titres YouTube
+ne changent pas. Le relevé TikTok du lundi classe chaque vidéo dans le champ Accroche de la table Vidéos TikTok et
+compare les médianes de vues ; conclusion prévue au relevé du 11 janvier 2027.
+
 ## Posts image (Instagram + TikTok mode photo)
 
 Depuis fin novembre 2026, chaque lot prépare aussi deux posts image, dans la grille de la nouvelle identité (une paire de

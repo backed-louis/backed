@@ -316,17 +316,26 @@ def de(nom):
 
 
 def accroche(o, day, i, bonus=False):
-    """{ kicker, lignes, hl, modele } : la première seconde de la vidéo. Aucune promesse qu'on ne peut pas tenir :
-    des questions, une consigne, ou le nom du créateur."""
+    """{ kicker, lignes, hl, modele, phrase } : la première seconde de la vidéo. Aucune promesse qu'on ne peut pas
+    tenir : des questions, une consigne, ou le nom du créateur. « phrase » ouvre aussi la légende TikTok et
+    Instagram, pour que la légende dise la même chose que l'écran (et qu'on puisse classer la vidéo dans Airtable,
+    champ Accroche de la table Vidéos TikTok)."""
     c = None if bonus else case_avent(day)
     kicker = f"CALENDRIER DE L'AVENT · CASE {c}" if c else ("BON PLAN" if bonus else "CODE DU JOUR")
     m, cr = o["brand"], o.get("creator") or ""
-    # 12/12 : TikTok regardé 1,1 s en moyenne. Quand la remise est chiffrée, elle ouvre la vidéo, en géant, dès
-    # l'image 0 : plus de question avant l'information.
+    # 12/12 : TikTok regardé 1,1 s en moyenne. Quand la remise est chiffrée, elle est à l'écran dès l'image 0.
+    # Test décidé le 19/12 : en octobre, les accroches « remise en premier » et « interpellation » (« Tu as payé
+    # 89 €. Le code existait. ») faisaient environ 3 fois la médiane de vues. Une vidéo sur deux (i pair / impair)
+    # ouvre donc sur la remise seule, l'autre sur une interpellation qui garde la remise en géant.
     gain = couverture.gain_court(o) if (o.get("pct") or o.get("gain") or o.get("benefit")) else ""
     if gain and re.search(r"\d", gain) and len(gain) <= 14:
+        via = f", le code {de(cr)}" if cr else ""
+        if i % 2:
+            return {"kicker": kicker, "lignes": ["tu paies plein pot", f"chez {m} ?", gain], "hl": 2,
+                    "modele": "interpellation", "phrase": f"Tu paies encore plein pot chez {m} ? {gain} avec ce code."}
         lignes = [gain, f"chez {m}"] + ([f"le code {de(cr)}"] if cr else [])
-        return {"kicker": kicker, "lignes": lignes, "hl": 0, "modele": "remise d'abord"}
+        return {"kicker": kicker, "lignes": lignes, "hl": 0, "modele": "remise d'abord",
+                "phrase": f"{gain} chez {m}{via}."}
     modeles = []
     if cr:
         modeles.append(("fan", ["fan", f"{de(cr)} ?", "voilà le code."], 1))
@@ -335,7 +344,9 @@ def accroche(o, day, i, bonus=False):
     if cr:
         modeles.append(("le code de", ["le code", de(cr), f"chez {m}."], 1))
     nom, lignes, hl = modeles[i % len(modeles)]
-    return {"kicker": kicker, "lignes": lignes, "hl": hl, "modele": nom}
+    phrases = {"fan": f"Fan {de(cr)} ? Voilà le code.", "plein pot": f"Tu paies encore plein pot chez {m} ?",
+               "ne commande pas": f"Ne commande pas chez {m} sans ce code.", "le code de": f"Le code {de(cr)} chez {m}."}
+    return {"kicker": kicker, "lignes": lignes, "hl": hl, "modele": nom, "phrase": phrases[nom]}
 
 
 def mois_fr(day):
@@ -357,8 +368,12 @@ def texts_offer(o, day, bonus=False):
     tags = f"#codepromo #codepromo{tag(o['brand'])[1:]} {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + fin_tag
     # Instagram n'accepte plus que 5 hashtags par publication (depuis déc. 2025) : sans #codepromo<marque>
     insta_tags = f"#codepromo {tag(o['brand'])}" + (f" {tag(o['creator'])}" if o["creator"] else "") + fin_tag + " #bonplan" * (not c) + " #reduction" * bool(c)
-    tiktok = (f"{head}, avec le code {o['code']} ⚡\n{avent}{via} {SIGN_LINK} → backed.fr\n{CTA_LIGNE}\n\n{tags}").replace("\n ", "\n")
-    insta = (f"{head} ⚡\n{render.short(o['benefit'], 120)}\nCode {o['code']}"
+    # La phrase de l'accroche (ce que dit l'écran) ouvre la légende ; « Code promo <marque> <mois> » suit
+    # juste après, pour la recherche TikTok / Instagram.
+    phrase = (o.get("accroche") or {}).get("phrase")
+    ouvre = f"{phrase}\n" if phrase else ""
+    tiktok = (f"{ouvre}{head}, avec le code {o['code']} ⚡\n{avent}{via} {SIGN_LINK} → backed.fr\n{CTA_LIGNE}\n\n{tags}").replace("\n ", "\n")
+    insta = (f"{ouvre}{head} ⚡\n{render.short(o['benefit'], 120)}\nCode {o['code']}"
              + (f", partagé par {o['creator']}" if o["creator"] else "")
              + f".\n\n{avent}{CTA_LIGNE}\n\n{SIGN_LINK} → lien en bio\n\n{insta_tags}")
     return tiktok, insta
@@ -680,7 +695,8 @@ def main():
                 day = start + dt.timedelta(days=first + i)
                 name = f"{i + 1:02d}b-{day.isoformat()}-{heure}-{o['slug']}.mp4"
                 o["logo"] = None if a.no_logo else logos.fetch(o["brand"], o["website"], o["logo_urls"], o["slug"])
-                o["accroche"], o["cta"] = accroche(o, day, i, bonus=True), CTA
+                # 12h30 décalé d'un cran : chaque jour mélange « remise d'abord » et « interpellation »
+                o["accroche"], o["cta"] = accroche(o, day, i + (heure == "12h30"), bonus=True), CTA
                 dur, stills = make_video("offre", o, os.path.join(a.out, name), (i + 2) % 4)
                 if dur and o.get("creator"):
                     couverture.appliquer(os.path.join(a.out, name), couverture.offre(o))
@@ -689,7 +705,8 @@ def main():
                 vid_rows.append(stills)
                 tiktok = texts_offer(o, day, bonus=True)[0]
                 bloc = (f"## {date_fr(day)} — Bonus {heure} : {o['brand']}\n\nVidéo bonus : `{name}` "
-                        f"(TikTok{' + YouTube Shorts' if sur_youtube else ''})\n\n**TikTok**\n```\n{tiktok}\n```\n\n")
+                        f"(TikTok{' + YouTube Shorts' if sur_youtube else ''})\n\n**TikTok**\n```\n{tiktok}\n```\n\n"
+                        f"Accroche (modèle « {o['accroche']['modele']} ») : {' / '.join(o['accroche']['lignes'])}\n\n")
                 if sur_youtube:
                     titre, desc = texts_youtube(o, day, bonus=True)
                     bloc += f"**YouTube Shorts** — titre\n```\n{titre}\n```\nDescription\n```\n{desc}\n```\n\n"
