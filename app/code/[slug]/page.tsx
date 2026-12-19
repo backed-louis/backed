@@ -98,7 +98,7 @@ export default async function DuoPage({ params }: { params: Promise<{ slug: stri
     { q: `Comment l'utiliser ?`, a: howTo },
     {
       q: `Est-il encore actif ?`,
-      a: `Il est affiché comme actif sur Backed.${repere} Un code est retiré à sa date de fin, ou quand le créateur ne le repartage plus depuis plusieurs mois.`,
+      a: `Il est affiché comme actif sur Backed.${repere} Un code est retiré à sa date de fin, ou 3 mois après la dernière fois que Backed l'a repéré, si le créateur ne l'a pas repartagé entre-temps.`,
     },
     {
       q: `Pourquoi passer par le code de ${duo.creator} ?`,
@@ -140,7 +140,9 @@ export default async function DuoPage({ params }: { params: Promise<{ slug: stri
               <p className="brand-hero-maj">Mis à jour le {aujourdhui()}</p>
               <p className="brand-hero-desc">
                 {best
-                  ? `${best.code ? `Avec le code ${best.code}` : `Avec le lien de ${duo.creator}`} : ${best.benefit}.${repere}`
+                  ? `${best.code
+                    ? `En ${mois}, le code promo ${duo.brand} de ${duo.creator} est ${best.code} : ${best.benefit}.`
+                    : `En ${mois}, ${duo.creator} ne donne pas de code ${duo.brand} : l'offre (${best.benefit}) passe par son lien.`}${repere}`
                   : `Le code ${duo.brand} de ${duo.creator} n'est plus actif.`}
               </p>
             </div>

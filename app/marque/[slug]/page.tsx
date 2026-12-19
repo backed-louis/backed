@@ -132,7 +132,7 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
     : !best
     ? `Aucun code promo ${brand.name} n'est actif sur Backed en ${mois}.`
     : `En ${mois}, la meilleure offre ${brand.name} sur Backed passe par le lien de ${best.creator} : ${best.benefit}.`
-  const actifs = `Oui : ${count > 1 ? `les ${count} offres affichées sont actives` : "l'offre affichée est active"}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
+  const actifs = `Oui : ${count > 1 ? `les ${count} offres affichées sont actives` : "l'offre affichée est active"}. Chaque code a été repéré dans une vidéo du créateur${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou 3 mois après la dernière fois que Backed l'a repéré, si le créateur ne l'a pas repartagé entre-temps.`
   const qui = creators.length > 1
     ? `${listeFr(creators)} ont chacun leur code ${brand.name}. En utilisant le code d'un créateur, tu soutiens directement son travail.`
     : `${creators[0]} partage le code ${brand.name} référencé sur Backed. En l'utilisant, tu soutiens directement son travail.`
@@ -196,6 +196,8 @@ export default async function MarquePage({ params }: { params: Promise<{ slug: s
               <p className="brand-hero-maj">
                 Mis à jour le {aujourdhui()}{count > 0 && <> · {pluriel(count, 'code partagé par', 'codes partagés par')} {listeCourte(creators, 3, k => `${k} ${pluriel(k, 'autre', 'autres')}`)}</>}
               </p>
+              {/* Réponse directe, en une phrase : c'est ce que reprennent les moteurs de réponse (Google IA, ChatGPT, Perplexity) */}
+              {count > 0 && <p className="brand-hero-answer">{meilleur}</p>}
               {brand.description && <p className="brand-hero-desc">{brand.description}</p>}
               {brand.website && (
                 <a href={brand.website} target="_blank" rel="noopener noreferrer" className="brand-hero-site">
