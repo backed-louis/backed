@@ -1,0 +1,22 @@
+name: IndexNow
+
+# Chaque lundi à 9h (heure de Paris), envoie toutes les pages du plan du site à IndexNow (Bing et
+# les moteurs partenaires). Une fois par semaine suffit : les nouvelles marques sont aussi dans le plan du site.
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Envoyer le plan du site à IndexNow
+        run: node scripts/indexnow.js

@@ -98,7 +98,7 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
     : withCode.length === 1
       ? `En ${mois}, ${creator.name} partage le code ${withCode[0].code} chez ${withCode[0].brand} : ${withCode[0].benefit}.`
       : `En ${mois}, ${creator.name} partage ${withCode.length} codes promo : ${listeFr(liste)}${withCode.length > 6 ? ', et d\'autres plus haut sur la page' : ''}.`
-  const actifs = `Oui : ${count > 1 ? `les ${count} offres affichées sont actives` : "l'offre affichée est active"}. Chaque code a été repéré dans une vidéo de ${creator.name}${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou automatiquement quand le créateur ne le repartage plus depuis plusieurs mois.`
+  const actifs = `Oui : ${count > 1 ? `les ${count} offres affichées sont actives` : "l'offre affichée est active"}. Chaque code a été repéré dans une vidéo de ${creator.name}${lastSeen ? ` (dernière mention le ${dateLongue(lastSeen)})` : ''}. Un code est retiré à sa date de fin, ou 3 mois après la dernière fois que Backed l'a repéré, si le créateur ne l'a pas repartagé entre-temps.`
   const soutenir = `Utilise son code ou son lien quand tu commandes chez ${brands.length > 1 ? 'une de ses marques partenaires' : brands[0] || 'sa marque partenaire'} : la marque sait que tu viens de la part de ${creator.name}, et c'est ce qui compte pour ses partenariats. Tu ne paies rien de plus, au contraire.`
 
   const faq: FaqItem[] = count ? [
