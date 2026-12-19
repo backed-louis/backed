@@ -39,10 +39,10 @@ export default function Navbar() {
         display: 'flex',
         alignItems: 'center',
         padding: '0 16px',
-        background: scrolled ? 'rgba(7,8,15,0.88)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(14px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
-        transition: 'background 0.25s, border-color 0.25s, backdrop-filter 0.25s',
+        // Fond opaque dès qu'on défile : le logo ne se superpose plus jamais au contenu
+        background: scrolled ? 'var(--night)' : 'transparent',
+        borderBottom: scrolled ? '1px solid var(--ink-border)' : '1px solid transparent',
+        transition: 'background 0.25s, border-color 0.25s',
       }}>
         <div className={`nav-inner${bf ? ' nav-bf-on' : ''}`} style={{
           maxWidth: 1200, margin: '0 auto',

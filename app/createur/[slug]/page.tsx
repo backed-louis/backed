@@ -5,7 +5,7 @@ import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import OfferCard from '@/components/OfferCard'
 import Navbar from '@/components/Navbar'
 import { SaisonChapeau } from '@/components/Saison'
-import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
+import { topCopiedIds } from '@/lib/popularUtils'
 import { parClassement } from '@/lib/classement'
 import { getDuos } from '@/lib/duos'
 import { aujourdhui, couper, dateLongue, gainCourt, listeCourte, listeFr, moisAnnee, pluriel } from '@/lib/seo'
@@ -79,7 +79,7 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
 
   const { creator, creators, offers, allOffers } = data
   const allPast = await getPastOffers()
-  const popularThreshold = getPopularThreshold(allOffers)
+  const top3 = topCopiedIds(offers)
   const creatorSlugs = Object.fromEntries(creators.map(c => [c.name, c.slug]))
   const activeBrands = new Set(allOffers.map(o => o.brandSlug))
   const past = allPast.filter(p => p.creator === creator.name).slice(0, 8)
@@ -231,7 +231,7 @@ export default async function CreateurPage({ params }: { params: Promise<{ slug:
                 <OfferCard
                   key={offer.id}
                   offer={offer}
-                  isPopular={isPopularOffer(offer, popularThreshold)}
+                  isPopular={top3.has(offer.id)}
                 />
               ))}
             </div>

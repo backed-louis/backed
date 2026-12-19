@@ -2,9 +2,10 @@ import Link from 'next/link'
 import OfferCard from './OfferCard'
 import { FlameIcon } from './Icons'
 import { type Offer } from '@/lib/airtable'
-import { isPopularOffer } from '@/lib/popularUtils'
+import { topCopiedIds } from '@/lib/popularUtils'
 
-export default function FeaturedOffers({ offers, popularThreshold }: { offers: Offer[]; popularThreshold: number }) {
+export default function FeaturedOffers({ offers }: { offers: Offer[] }) {
+  const top3 = topCopiedIds(offers)
   return (
     <section className="section" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="container">
@@ -31,7 +32,7 @@ export default function FeaturedOffers({ offers, popularThreshold }: { offers: O
               <OfferCard
                 key={offer.id}
                 offer={offer}
-                isPopular={isPopularOffer(offer, popularThreshold)}
+                isPopular={top3.has(offer.id)}
               />
             ))}
           </div>

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { SITE_URL, OG_IMAGES } from '@/lib/links'
 import { getAllOffers, getCategories, type Offer } from '@/lib/airtable'
 import { CATEGORIES_BF, datesBlackFriday, estBlackFriday, estCumulable, parClics } from '@/lib/blackfriday'
-import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
+import { topCopiedIds } from '@/lib/popularUtils'
 import Navbar from '@/components/Navbar'
 import OfferCard from '@/components/OfferCard'
 import CompteARebours from '@/components/CompteARebours'
@@ -24,10 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-function Grille({ offres, seuil }: { offres: Offer[]; seuil: number }) {
+function Grille({ offres }: { offres: Offer[] }) {
+  const top3 = topCopiedIds(offres)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
-      {offres.map((o) => <OfferCard key={o.id} offer={o} isPopular={isPopularOffer(o, seuil)} />)}
+      {offres.map((o) => <OfferCard key={o.id} offer={o} isPopular={top3.has(o.id)} />)}
     </div>
   )
 }
@@ -45,7 +46,6 @@ function Titre({ kicker, titre, sous }: { kicker: string; titre: string; sous?: 
 export default async function BlackFridayPage() {
   const [offres, categories] = await Promise.all([getAllOffers(), getCategories()])
   const { annee, vendredi, debutSemaine, cyberMonday } = datesBlackFriday()
-  const seuil = getPopularThreshold(offres)
 
   const bf = offres.filter(estBlackFriday).sort(parClics)
   const cumulables = offres.filter((o) => estCumulable(o) && !estBlackFriday(o)).sort(parClics)
@@ -114,7 +114,7 @@ export default async function BlackFridayPage() {
           <section style={{ marginBottom: 72 }}>
             <Titre kicker={`${bf.length} code${bf.length > 1 ? 's' : ''} Black Friday`} titre="Les codes Black Friday des créateurs"
               sous="Les codes que les créateurs partagent spécialement pour le Black Friday et le Cyber Monday." />
-            {bf.length ? <Grille offres={bf} seuil={seuil} /> : (
+            {bf.length ? <Grille offres={bf} /> : (
               <div style={{ padding: '32px 24px', borderRadius: 'var(--r-xl)', border: '1px dashed var(--border-hover)', background: 'var(--bg-card)', textAlign: 'center' }}>
                 <p style={{ fontFamily: 'var(--font-syne)', fontWeight: 700, fontSize: 18, marginBottom: 8 }}>Les premiers codes Black Friday arrivent en novembre.</p>
                 <p style={{ color: 'var(--text-2)', fontSize: 15 }}>On les ajoute ici dès qu’un créateur les partage dans une vidéo.</p>
@@ -127,7 +127,7 @@ export default async function BlackFridayPage() {
             <section style={{ marginBottom: 72 }}>
               <Titre kicker="En plus des promos" titre="Ils s’ajoutent aux prix déjà réduits"
                 sous="Ces codes donnent une réduction supplémentaire sur les produits déjà en promo, selon les conditions de la marque : idéal pour le Black Friday." />
-              <Grille offres={cumulables} seuil={seuil} />
+              <Grille offres={cumulables} />
             </section>
           )}
 
@@ -140,7 +140,7 @@ export default async function BlackFridayPage() {
                   Tous les codes {cat.name} →
                 </Link>
               </div>
-              <Grille offres={liste} seuil={seuil} />
+              <Grille offres={liste} />
             </section>
           ))}
 

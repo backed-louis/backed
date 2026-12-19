@@ -7,7 +7,6 @@ import Categories from '@/components/Categories'
 import HowItWorks from '@/components/HowItWorks'
 import Footer from '@/components/Footer'
 import { getAllOffers, getAllCreators, getFeaturedOffers } from '@/lib/airtable'
-import { getPopularThreshold } from '@/lib/popularUtils'
 
 export const metadata: Metadata = {
   title: "Backed — Les codes promo de tes créateurs YouTube",
@@ -33,14 +32,12 @@ export default async function HomePage() {
     }
   })
 
-  const popularThreshold = getPopularThreshold(allOffers)
-
   return (
     <>
       <Navbar />
       <main>
         <Hero offerCount={allOffers.length} creatorCount={allCreators.length} top={featuredOffers[0] ?? null} />
-        <FeaturedOffers offers={featuredOffers} popularThreshold={popularThreshold} />
+        <FeaturedOffers offers={featuredOffers} />
         <Categories offerCounts={offerCounts} />
         <HowItWorks />
       </main>

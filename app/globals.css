@@ -504,3 +504,31 @@ html[data-saison="black-friday"] .az-bar { top: 94px; }
 /* Icônes de catégories : discrètes, la remise et le code restent ce qui ressort ; violettes au survol */
 .category-card .cat-icon { color: var(--text-3); transition: color .2s ease; }
 .category-card:hover .cat-icon { color: var(--accent-text); }
+
+/* ═══════════ Retouches de décembre 2026 (audit design) ═══════════ */
+
+/* Contraste : les gris passent le minimum de lisibilité WCAG AA (4,5:1) sur la nuit et sur les cartes */
+:root { --text-3: #80829B; --text-4: #7C7E97; }
+
+/* Étiquettes en casse normale ; seule « Le plus copié » (grande carte de l'accueil) garde les majuscules espacées */
+.section-label { font-family: var(--font-inter); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.kicker { font-family: var(--font-inter); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hero-card .kicker { font-family: var(--font-mono), monospace; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; }
+.oc-cat { font-family: var(--font-inter); font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hero-pill { font-family: var(--font-inter); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.seo-table th, .seo-badge, .cc-count { font-family: var(--font-inter); letter-spacing: 0; text-transform: none; }
+.seo-table th { font-size: 12px; }
+
+/* Syne pour les titres, les remises et les noms de marque ; les phrases longues passent en Inter */
+.oc-text { font-family: var(--font-inter); font-weight: 700; font-size: 18px; letter-spacing: -.01em; line-height: 1.3; }
+.pc-text { font-family: var(--font-inter); font-weight: 700; font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -.01em; line-height: 1.2; }
+
+@media (max-width: 900px) {
+  .hero-pill { font-size: 12px; letter-spacing: 0; }
+}
+@media (max-width: 640px) {
+  .hero-pill { font-size: 12px; }
+  .oc-cat { font-size: 12px; letter-spacing: 0; }
+  .oc-text { font-size: 16px; }
+  .pc-text { font-size: 22px; }
+}

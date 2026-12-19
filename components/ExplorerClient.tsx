@@ -2,15 +2,8 @@
 import { useState, useMemo } from 'react'
 import { Offer, Category } from '@/lib/airtable'
 import OfferCard from './OfferCard'
+import { topCopiedIds } from '@/lib/popularUtils'
 import { SearchIcon } from './Icons'
-
-function getPopularThreshold(offers: Offer[]): number {
-  const clicks = offers.map(o => o.clicks || 0).filter(c => c > 0)
-  if (clicks.length === 0) return Infinity
-  const sorted = [...clicks].sort((a, b) => a - b)
-  const idx = Math.floor(sorted.length * 0.9)
-  return sorted[idx]
-}
 
 export default function ExplorerClient({
   offers,
@@ -22,7 +15,6 @@ export default function ExplorerClient({
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('Toutes')
 
-  const popularThreshold = useMemo(() => getPopularThreshold(offers), [offers])
 
   const filtered = useMemo(() => {
     return offers
@@ -37,6 +29,8 @@ export default function ExplorerClient({
       })
       .sort((a, b) => a.brand.localeCompare(b.brand, 'fr'))
   }, [offers, search, activeCategory])
+  // Badge « Top 3 » sur les 3 offres les plus copiées de la liste affichée
+  const top3 = useMemo(() => topCopiedIds(filtered), [filtered])
 
   return (
     <main style={{ paddingTop: 96, minHeight: '100vh' }}>
@@ -129,7 +123,7 @@ export default function ExplorerClient({
               <OfferCard
                 key={offer.id}
                 offer={offer}
-                isPopular={(offer.clicks || 0) >= popularThreshold && popularThreshold < Infinity}
+                isPopular={top3.has(offer.id)}
               />
             ))}
           </div>
