@@ -31,7 +31,7 @@ export default async function Categories({ offerCounts = {} }: { offerCounts?: R
                 {cat.name}
               </span>
               <span className="cat-count" style={{ fontSize: 12, color: 'var(--text-3)' }}>
-                {offerCounts[cat.name] || 0} offres
+                {(() => { const n = offerCounts[cat.name] || 0; return `${n} offre${n > 1 ? 's' : ''}` })()}
               </span>
             </Link>
           ))}

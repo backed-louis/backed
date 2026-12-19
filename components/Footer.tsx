@@ -92,7 +92,7 @@ export default function Footer() {
           <div style={{ display: 'flex', gap: 64, flexWrap: 'wrap' }}>
             {Object.entries(links).map(([category, items]) => (
               <div key={category}>
-                <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'var(--text-4)', marginBottom: 16 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-1)', marginBottom: 16 }}>
                   {category}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 10 }}>

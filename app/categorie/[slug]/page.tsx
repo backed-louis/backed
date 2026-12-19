@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import OfferCard from '@/components/OfferCard'
 import Navbar from '@/components/Navbar'
 import { CategoryIcon } from '@/components/Icons'
-import { getPopularThreshold, isPopularOffer } from '@/lib/popularUtils'
+import { topCopiedIds } from '@/lib/popularUtils'
 import type { Metadata } from 'next'
 
 export const revalidate = 3600
@@ -44,7 +44,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       return a.creator.localeCompare(b.creator, 'fr')
     })
 
-  const popularThreshold = getPopularThreshold(allOffers)
+  const top3 = topCopiedIds(offers)
 
   return (
     <>
@@ -82,7 +82,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                 <OfferCard
                   key={offer.id}
                   offer={offer}
-                  isPopular={isPopularOffer(offer, popularThreshold)}
+                  isPopular={top3.has(offer.id)}
                 />
               ))}
             </div>

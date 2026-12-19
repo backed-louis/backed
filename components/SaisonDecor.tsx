@@ -3,7 +3,9 @@
 // (bandeau violet en haut, vert acide en bas, étiquettes acide / blanc / mauve, sacs violets et acide).
 // Aperçu d'une saison : ajouter ?saison=black-friday (ou halloween, noel) à l'URL.
 // Octobre rose n'a pas de décor : juste le ruban à côté du logo et la phrase sur l'accueil.
-// Couche fixe qui ne capte aucun clic ; animations coupées si l'appareil demande moins de mouvement.
+// Placé uniquement dans le haut de l'accueil (components/Hero.tsx) : il défile avec la page et ne recouvre jamais
+// les codes ni les autres pages (avant, une couche fixe cachait des cartes, des titres et le pied de page).
+// Ne capte aucun clic ; animations coupées si l'appareil demande moins de mouvement.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSaisons } from '@/components/Saison'
 import { SnowflakeIcon } from '@/components/Icons'
@@ -14,12 +16,9 @@ import {
 
 const DECOREES = ['halloween', 'noel', 'black-friday']
 
-// Petite toile pour le coin des cartes, et bonnet de neige pour le haut des cartes.
-const WEB_CARD = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><g stroke="rgba(244,242,238,0.35)" fill="none" stroke-width="1"><path d="M60 0L0 0M60 0L10 25M60 0L30 45M60 0L50 58M60 0L60 60"/><path d="M48 0Q50 6 55 8Q56 13 60 14"/><path d="M34 0Q38 10 45 14Q46 22 52 26Q55 28 60 28"/><path d="M20 0Q26 14 36 20Q38 32 46 38Q52 40 60 42"/></g></svg>')}")`
-const SNOW_CAP = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 8C10 2 20 2 30 6S50 0 62 5S84 1 96 6S118 0 130 5S152 2 164 6S186 1 200 7V12C190 18 182 12 176 16S160 12 152 17S136 11 128 15S110 12 102 17S86 11 78 15S60 12 52 17S34 11 26 15S10 12 0 14Z" fill="white"/></svg>')}")`
 
 const CSS = `
-.sd { position: fixed; pointer-events: none; z-index: 90; }
+.sd { position: absolute; pointer-events: none; z-index: 90; }
 .sd-flap { animation: sd-flap .32s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .sd-flicker { animation: sd-flicker 2.6s ease-in-out infinite; }
 .sd-nose { animation: sd-blink 1.1s ease-in-out infinite; }
@@ -44,30 +43,19 @@ const CSS = `
 @keyframes sd-fog { 0%,100% { transform: translateX(-6%) } 50% { transform: translateX(6%) } }
 @keyframes sd-shoot { 0%,88% { transform: translate(0,0); opacity: 0 } 90% { opacity: 1 } 100% { transform: translate(-420px, 220px); opacity: 0 } }
 
-/* sur les cartes */
-html[data-saison="halloween"] .offer-card, html[data-saison="halloween"] .category-card { position: relative; }
-html[data-saison="halloween"] .offer-card::after, html[data-saison="halloween"] .category-card::after {
-  content: ''; position: absolute; top: 0; right: 0; width: 56px; height: 56px; pointer-events: none;
-  background: ${WEB_CARD} no-repeat top right / contain; border-top-right-radius: inherit;
-}
-html[data-saison="noel"] .offer-card, html[data-saison="noel"] .category-card { position: relative; }
-html[data-saison="noel"] .offer-card::before, html[data-saison="noel"] .category-card::before {
-  content: ''; position: absolute; top: -7px; left: 10px; right: 10px; height: 16px; pointer-events: none;
-  background: ${SNOW_CAP} no-repeat center / 100% 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
-}
-/* place pour la scène fixe en bas de l'écran */
-html[data-saison="halloween"] body, html[data-saison="noel"] body { padding-bottom: 96px; }
-html[data-saison="black-friday"] body { padding-bottom: 40px; }
+/* Le décor vit dans le haut de l'accueil et défile avec la page : de la place sous les boutons pour la scène du bas */
+html[data-saison="halloween"] .hero, html[data-saison="noel"] .hero { padding-bottom: 230px; }
+html[data-saison="black-friday"] .hero { padding-bottom: 150px; }
 
 @media (max-width: 640px) {
   .sd-desktop { display: none !important }
   .sd-scene { transform: scale(.5) }
   .sd-web { transform: scale(.6) }
   .sd-tag { transform: scale(.7) }
-  html[data-saison="halloween"] body, html[data-saison="noel"] body { padding-bottom: 64px; }
+  html[data-saison="halloween"] .hero, html[data-saison="noel"] .hero { padding-bottom: 140px; }
   /* Black Friday sur téléphone : seulement le bandeau du haut, pas de sacs ni de bandeau en bas */
   .sd-band-bottom { display: none !important }
-  html[data-saison="black-friday"] body { padding-bottom: 0; }
+  html[data-saison="black-friday"] .hero { padding-bottom: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .sd, .sd * { animation: none !important } .sd-moving { display: none !important } }
 `

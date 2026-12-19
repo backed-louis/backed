@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { SaisonNote } from '@/components/Saison'
-import { SaisonHero } from '@/components/SaisonDecor'
+import SaisonDecor, { SaisonHero } from '@/components/SaisonDecor'
 import PremiumCard from '@/components/PremiumCard'
 import { type Offer } from '@/lib/airtable'
 
@@ -15,10 +15,14 @@ export default function Hero({ offerCount, creatorCount, top }: HeroProps) {
   return (
     <section className="hero">
       <SaisonHero />
+      {/* décor de saison (guirlande, neige, sapin…) : uniquement ici, il défile avec la page */}
+      <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <SaisonDecor />
+      </div>
       <div className={`hero-grid${top ? '' : ' hero-solo'}`}>
         <div className="hero-copy">
           <span className="hero-pill">
-            <span className="hero-dot" /> {offerCount} offres actives · {creatorCount} créateurs soutenus
+            <span className="hero-dot" /> {offerCount} offres actives, {creatorCount} créateurs soutenus
           </span>
           <SaisonNote />
           <h1 className="hero-title">
